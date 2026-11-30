@@ -1,0 +1,17 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Old Squarespace URLs → new pages (add more if your old site had other paths)
+[[redirects]]
+  from = "/home"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/tour"
+  to = "/shows"
+  status = 301
+[[redirects]]
+  from = "/press"
+  to = "/epk"
+  status = 301

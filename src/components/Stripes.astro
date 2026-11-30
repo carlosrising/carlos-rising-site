@@ -1,0 +1,6 @@
+---
+// The racing stripes: sign-red, mustard, denim.
+interface Props { class?: string; vertical?: boolean }
+const { class: cls = '', vertical = false } = Astro.props;
+---
+<div class:list={['stripes', { vertical }, cls]} aria-hidden="true"><span></span><span></span><span></span></div>

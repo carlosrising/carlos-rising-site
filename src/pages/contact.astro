@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Stripes from '../components/Stripes.astro';
+import Social from '../components/Social.astro';
+import { site } from '../site.config';
+---
+<Base title="Contact" description="Booking, press and house show inquiries.">
+  <section class="page-hero"><div class="wrap">
+    <span class="eyebrow">Say hello</span>
+    <h1>Contact</h1>
+    <p class="lede">Booking, press, hosting a house show, or just a note about a song.</p>
+    <Stripes />
+  </div></section>
+  <section class="section"><div class="wrap contact">
+    <form name="contact" method="POST" data-netlify="true" netlify-honeypot="company" action="/thanks">
+      <input type="hidden" name="form-name" value="contact" />
+      <p class="sr-only"><label>Leave blank <input name="company" /></label></p>
+      <div class="row">
+        <div class="field"><label for="name">Name</label><input id="name" name="name" required autocomplete="name" /></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" /></div>
+      </div>
+      <div class="field"><label for="reason">What's it about?</label>
+        <select id="reason" name="reason"><option>Booking</option><option>Host a house show</option><option>Press / interview</option><option>Show RSVP</option><option>Something else</option></select>
+      </div>
+      <div class="field"><label for="subject">Subject</label><input id="subject" name="subject" /></div>
+      <div class="field"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div>
+      <button class="btn" type="submit">Send message</button>
+    </form>
+    <aside>
+      <div class="card"><span class="eyebrow">Booking</span><a class="title big" href={`mailto:${site.bookingEmail}`}>{site.bookingEmail}</a></div>
+      <div class="card"><span class="eyebrow">Everything else</span><a class="title big" href={`mailto:${site.generalEmail}`}>{site.generalEmail}</a></div>
+      <div class="card"><span class="eyebrow">Follow</span><Social /></div>
+      <div class="card"><span class="eyebrow">Press</span><p>Photos, bio and logos are in the <a class="link" href="/epk">EPK</a>.</p></div>
+    </aside>
+  </div></section>
+</Base>
+<style>
+  .contact { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(32px, 6vw, 96px); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  aside { display: grid; gap: 28px; align-content: start; }
+  .card { padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .big { font-size: clamp(1.2rem, 2.2vw, 1.6rem); text-decoration: none; word-break: break-word; }
+  .big:hover { color: var(--red); }
+  @media (max-width: 760px) { .contact, .row { grid-template-columns: 1fr; } }
+</style>
+<script>
+  const s = new URLSearchParams(location.search).get('subject');
+  if (s) {
+    (document.getElementById('subject') as HTMLInputElement).value = s;
+    const r = document.getElementById('reason') as HTMLSelectElement;
+    if (/host/i.test(s)) r.value = 'Host a house show'; else if (/rsvp/i.test(s)) r.value = 'Show RSVP';
+  }
+</script>

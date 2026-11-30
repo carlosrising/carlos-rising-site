@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Stripes from '../components/Stripes.astro';
+import ShowList from '../components/ShowList.astro';
+import { upcomingShows, pastShows } from '../lib';
+const up = upcomingShows(), past = pastShows();
+---
+<Base title="Shows" description="Upcoming Carlos Rising shows and the House Show Tour.">
+  <section class="page-hero"><div class="wrap">
+    <span class="eyebrow">House Show Tour</span>
+    <h1>Shows</h1>
+    <p class="lede">Most of these are in living rooms. RSVP and the address comes to your inbox.</p>
+    <Stripes />
+  </div></section>
+  <section class="section"><div class="wrap">
+    <h2>Upcoming</h2>
+    {up.length ? <ShowList shows={up} /> : <div class="placeholder">No dates announced right now — check back soon.</div>}
+  </div></section>
+  <section class="section on-red host"><div class="wrap host-in">
+    <div><h2>Bring the show<br/>to your place.</h2><p>Got a living room, a backyard or a porch and twenty friends? Let's talk.</p></div>
+    <a class="btn cream" href="/contact?subject=Host a house show">Host a show</a>
+  </div></section>
+  {past.length > 0 && <section class="section"><div class="wrap">
+    <h2>Past shows</h2>
+    <ShowList shows={past} past />
+  </div></section>}
+</Base>
+<style>
+  .host-in { display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; }
+  .host p { margin: 0; font-size: 1.15rem; opacity: .92; }
+</style>

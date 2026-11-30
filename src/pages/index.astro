@@ -1,0 +1,201 @@
+---
+import Base from '../layouts/Base.astro';
+import Stripes from '../components/Stripes.astro';
+import Logo from '../components/Logo.astro';
+import Social from '../components/Social.astro';
+import ShowList from '../components/ShowList.astro';
+import { getCollection } from 'astro:content';
+import { site, bio, releases, videos, spotifyEmbed } from '../site.config';
+import { upcomingShows, fmtDate } from '../lib';
+
+const upcoming = upcomingShows();
+const next = upcoming[0];
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+---
+<Base>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <span class="eyebrow">{site.genre}</span>
+        <h1 class="hero-title">Carlos<br />Rising</h1>
+        <p class="lede">{site.tagline}</p>
+        <div class="btn-row">
+          <a class="btn" href="/music">Listen now</a>
+          <a class="btn ghost" href="/shows">See shows</a>
+        </div>
+        <Social class="hero-social" />
+      </div>
+      <div class="hero-art">
+        <img src="/images/carlos-wall.jpg" alt="Carlos Rising sitting against a red brick wall" fetchpriority="high" />
+        {next && (
+          <a class="announce" href="/shows">
+            <div>
+              <span class="announce-label">Next show</span>
+              <span class="title announce-title">{next.title}</span>
+              <span class="announce-meta">{nextDate}{next.time && ` · ${next.time}`}</span>
+            </div>
+            <Stripes />
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- LISTEN -->
+  <section class="section on-ink">
+    <div class="wrap">
+      <div class="head-row">
+        <div><span class="eyebrow">01 · Listen</span><h2>New music</h2></div>
+        <a class="btn ghost" href="/music">All music</a>
+      </div>
+      <div class="listen">
+        {spotifyEmbed
+          ? <iframe class="spotify" src={`https://open.spotify.com/embed/${spotifyEmbed}?utm_source=generator&theme=0`} height="380" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Listen on Spotify"></iframe>
+          : <div class="placeholder">Add your Spotify link in <code>src/site.config.ts</code> → <code>spotifyEmbed</code> and the player appears here.</div>}
+        <div class="rel-list">
+          {releases.map((r) => (
+            <a class="rel reveal" href={r.link}>
+              <img src={r.cover} alt="" loading="lazy" />
+              <div><span class="eyebrow">{r.type} · {r.year}</span><span class="title rel-title">{r.title}</span></div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section">
+    <div class="wrap about">
+      <div class="about-pic reveal">
+        <img src="/images/carlos-portrait.jpg" alt="Portrait of Carlos Rising" loading="lazy" />
+        <Logo size="88px" color="var(--red)" class="about-badge" />
+      </div>
+      <div class="reveal">
+        <span class="eyebrow">02 · About</span>
+        <h2>Music for the<br />places people live.</h2>
+        <p class="lede">{bio.short}</p>
+        <a class="link" href="/epk">Read the full bio in the EPK →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOWS -->
+  <section class="section on-deep">
+    <div class="wrap">
+      <div class="head-row">
+        <div><span class="eyebrow">03 · On the road</span><h2>Upcoming shows</h2></div>
+        <a class="btn ghost" href="/shows">All dates</a>
+      </div>
+      {upcoming.length
+        ? <ShowList shows={upcoming.slice(0, 4)} />
+        : <div class="placeholder">No dates announced right now. <a class="link" href="/contact">Want to host a house show?</a></div>}
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  {videos.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <span class="eyebrow">04 · Watch</span>
+        <h2>{videos[0].title}</h2>
+        <div class="video" style="margin-top:32px"><iframe src={`https://www.youtube-nocookie.com/embed/${videos[0].id}`} title={videos[0].title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+      </div>
+    </section>
+  )}
+
+  <!-- HOST A SHOW + MERCH -->
+  <section class="section">
+    <div class="wrap duo">
+      <div class="host on-red reveal">
+        <Logo size="64px" color="var(--cream)" />
+        <h2>Host a<br />house show.</h2>
+        <p>Living room, backyard, barn, bookstore. If you can fit twenty people, we can make it a show.</p>
+        <a class="btn cream" href="/contact?subject=Host a house show">Get in touch</a>
+      </div>
+      <div class="merch reveal">
+        <img src="/images/house-show-tee.jpg" alt="Cream House Show Tour ringer tee with sign-red print" loading="lazy" />
+        <div class="merch-cap">
+          <span class="eyebrow">Merch</span>
+          <span class="title">House Show Tour Tee</span>
+          <span class="muted">At the merch table every show.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG -->
+  {posts.length > 0 && (
+    <section class="section on-deep">
+      <div class="wrap">
+        <div class="head-row">
+          <div><span class="eyebrow">05 · Journal</span><h2>From the blog</h2></div>
+          <a class="btn ghost" href="/blog">All posts</a>
+        </div>
+        <div class="grid c3">
+          {posts.map((p) => (
+            <a href={`/blog/${p.id}`} class="post-card reveal">
+              <div class="img"><img src={p.data.cover ?? '/images/carlos-portrait.jpg'} alt="" loading="lazy" /></div>
+              <time>{fmtDate(p.data.date)}</time>
+              <h3>{p.data.title}</h3>
+              {p.data.excerpt && <p>{p.data.excerpt}</p>}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .hero { padding: clamp(40px, 6vw, 80px) 0 clamp(64px, 9vw, 120px); overflow: hidden; }
+  .hero-in { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .hero-title { font-size: clamp(4rem, 11vw, 9.5rem); line-height: .86; margin: 0 0 .25em; color: var(--ink); }
+  .hero-copy .lede { margin-bottom: 32px; }
+  .hero-copy :global(.hero-social) { margin-top: 36px; }
+  .hero-art { position: relative; padding-bottom: 48px; }
+  .hero-art > img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 42% 50%; border-radius: var(--radius); }
+  .announce {
+    position: absolute; left: -32px; right: 32px; bottom: 0; background: var(--cream); padding: 22px 26px;
+    display: flex; justify-content: space-between; align-items: center; gap: 20px; text-decoration: none;
+    box-shadow: 0 18px 40px -18px rgba(42,37,34,.35); border-radius: var(--radius); transition: transform .25s;
+  }
+  .announce:hover { transform: translateY(-4px); }
+  .announce > div { display: grid; }
+  .announce-label { font-size: .7rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--red); }
+  .announce-title { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.05; }
+  .announce-meta { font-size: .9rem; color: var(--ink-soft); }
+  .announce :global(.stripes) { width: 96px; flex: none; }
+
+  .listen { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: start; }
+  .spotify { width: 100%; border: 0; border-radius: 12px; }
+  .rel-list { display: grid; gap: 16px; }
+  .rel { display: flex; gap: 18px; align-items: center; text-decoration: none; padding: 12px; border-radius: var(--radius); transition: background .2s; }
+  .rel:hover { background: #3A332F; }
+  .rel img { width: 92px; height: 92px; object-fit: cover; border-radius: 2px; }
+  .rel .eyebrow { margin-bottom: 4px; }
+  .rel-title { font-size: 1.6rem; display: block; }
+
+  .about { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .about-pic { position: relative; max-width: 440px; justify-self: center; width: 100%; }
+  .about-pic img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+  .about-pic :global(.about-badge) { position: absolute; right: 4%; bottom: 4%; background: var(--cream); padding: 16px; border-radius: 50%; box-sizing: content-box; }
+  .about .lede { max-width: 52ch; margin-bottom: 24px; }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 36px); }
+  .host { padding: clamp(32px, 5vw, 64px); border-radius: var(--radius); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .host h2 { margin-top: 24px; } .host p { max-width: 38ch; margin-bottom: 28px; opacity: .92; }
+  .merch { background: #E6DED2; border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+  .merch img { width: 100%; flex: 1; object-fit: cover; min-height: 280px; }
+  .merch-cap { padding: 20px 28px 26px; display: grid; gap: 2px; }
+  .merch-cap .eyebrow { margin-bottom: 4px; } .merch-cap .title { font-size: 1.6rem; }
+
+  @media (max-width: 900px) {
+    .hero-in, .listen, .about, .duo { grid-template-columns: 1fr; }
+    .hero-art { max-width: 520px; }
+    .announce { left: 16px; right: 16px; padding: 18px 20px; }
+    .announce :global(.stripes) { width: 64px; }
+  }
+</style>

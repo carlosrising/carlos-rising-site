@@ -1,0 +1,41 @@
+---
+import Logo from './Logo.astro';
+import Stripes from './Stripes.astro';
+import Social from './Social.astro';
+import { nav, site } from '../site.config';
+---
+<footer class="ftr on-ink">
+  <Stripes class="wide thin" />
+  <div class="wrap ftr-in">
+    <div class="ftr-brand">
+      <Logo size="56px" color="var(--cream)" />
+      <p class="title ftr-name">Carlos<br/>Rising</p>
+    </div>
+    <div>
+      <span class="eyebrow">Explore</span>
+      <ul class="ftr-links">
+        <li><a href="/">Home</a></li>
+        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <span class="eyebrow">Booking</span>
+      <p><a class="link" href={`mailto:${site.bookingEmail}`}>{site.bookingEmail}</a></p>
+      <Social />
+    </div>
+  </div>
+  <div class="wrap ftr-bottom">
+    <span>© {new Date().getFullYear()} {site.name}</span>
+    <span>carlosrising.com · {site.handle}</span>
+  </div>
+</footer>
+<style>
+  .ftr-in { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 40px; padding-top: 72px; padding-bottom: 56px; }
+  .ftr-brand { display: flex; gap: 18px; align-items: center; }
+  .ftr-name { font-size: 2.4rem; margin: 0; line-height: .9; }
+  .ftr-links { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .ftr-links a { text-decoration: none; opacity: .85; } .ftr-links a:hover { opacity: 1; color: var(--mustard); }
+  .ftr p { margin-bottom: 18px; }
+  .ftr-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 22px; padding-bottom: 28px; border-top: 1px solid #4A423D; font-size: .8rem; letter-spacing: .06em; color: #A99D90; }
+  @media (max-width: 760px) { .ftr-in { grid-template-columns: 1fr; gap: 32px; } }
+</style>

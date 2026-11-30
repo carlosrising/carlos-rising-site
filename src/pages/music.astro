@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Stripes from '../components/Stripes.astro';
+import { releases, videos, spotifyEmbed, socials } from '../site.config';
+const platforms = [
+  ['Spotify', socials.spotify], ['Apple Music', socials.appleMusic], ['Bandcamp', socials.bandcamp], ['YouTube', socials.youtube],
+].filter(([, u]) => u);
+---
+<Base title="Music" description="Listen to Carlos Rising.">
+  <section class="page-hero"><div class="wrap">
+    <span class="eyebrow">Discography</span>
+    <h1>Music</h1>
+    <p class="lede">Stream it, buy it, or come hear it in someone's living room.</p>
+    {platforms.length > 0 && <div class="btn-row" style="margin-top:28px">{platforms.map(([n, u]) => <a class="btn ghost" href={u} target="_blank" rel="noopener">{n}</a>)}</div>}
+    <Stripes />
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    {spotifyEmbed
+      ? <iframe class="spotify" src={`https://open.spotify.com/embed/${spotifyEmbed}?utm_source=generator`} height="452" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Listen on Spotify"></iframe>
+      : <div class="placeholder">Spotify player goes here — add your link in <code>src/site.config.ts</code>.</div>}
+  </div></section>
+
+  <section class="section on-deep"><div class="wrap">
+    <span class="eyebrow">Releases</span><h2>All releases</h2>
+    <div class="grid c3" style="margin-top:40px">
+      {releases.map((r) => (
+        <a class="rel reveal" href={r.link}>
+          <img src={r.cover} alt={`${r.title} cover`} loading="lazy" />
+          <span class="eyebrow">{r.type} · {r.year}</span>
+          <h3>{r.title}</h3>
+        </a>
+      ))}
+    </div>
+  </div></section>
+
+  {videos.length > 0 && <section class="section"><div class="wrap">
+    <span class="eyebrow">Watch</span><h2>Videos</h2>
+    <div class="grid c2" style="margin-top:40px">
+      {videos.map((v) => <div><div class="video"><iframe src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={v.title} loading="lazy" allowfullscreen></iframe></div><h3 style="margin-top:16px">{v.title}</h3></div>)}
+    </div>
+  </div></section>}
+</Base>
+<style>
+  .spotify { width: 100%; border: 0; border-radius: 12px; }
+  .rel { text-decoration: none; display: grid; gap: 10px; }
+  .rel img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); transition: transform .3s; }
+  .rel:hover img { transform: rotate(-1.5deg) scale(1.02); }
+  .rel .eyebrow { margin: 6px 0 0; } .rel h3 { margin: 0; }
+  .rel:hover h3 { color: var(--red); }
+</style>

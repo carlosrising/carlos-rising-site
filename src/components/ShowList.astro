@@ -1,0 +1,20 @@
+---
+interface Show { date: string; time?: string; title: string; venue: string; city: string; tickets?: string; note?: string }
+interface Props { shows: Show[]; past?: boolean }
+const { shows, past = false } = Astro.props;
+const fmt = (d: string) => { const dt = new Date(d + 'T12:00:00'); return { m: dt.toLocaleString('en-US', { month: 'short' }), d: dt.getDate(), wd: dt.toLocaleString('en-US', { weekday: 'long' }), y: dt.getFullYear() }; };
+---
+<ul class="shows">
+  {shows.map((s) => { const f = fmt(s.date); return (
+    <li class:list={['show', { past }]}>
+      <div class="show-date"><span class="m">{f.m} {past && f.y}</span><span class="d">{f.d}</span></div>
+      <div>
+        <div class="show-title">{s.title} · {s.venue}</div>
+        <div class="show-meta">{f.wd}{s.time && ` · ${s.time}`} · {s.city}{s.note && ` · ${s.note}`}</div>
+      </div>
+      {!past && (s.tickets
+        ? <a class="btn" href={s.tickets} target="_blank" rel="noopener">Tickets</a>
+        : <a class="btn ghost" href={`/contact?subject=RSVP: ${s.title} ${s.date}`}>RSVP</a>)}
+    </li>
+  ); })}
+</ul>

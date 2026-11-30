@@ -1,0 +1,280 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Stripes from '../components/Stripes.astro';
+import Social from '../components/Social.astro';
+import ShowList from '../components/ShowList.astro';
+import { site, bio, stats, press, releases, videos, spotifyEmbed, epkExtras } from '../site.config';
+import { upcomingShows } from '../lib';
+const up = upcomingShows().slice(0, 5);
+const photos = [
+  { src: '/press/carlos-rising-press-photo-1.jpg', thumb: '/images/carlos-wall.jpg', label: 'Brick wall · landscape' },
+  { src: '/press/carlos-rising-press-photo-2.jpg', thumb: '/images/carlos-portrait.jpg', label: 'Brick wall · square' },
+];
+const logos = [
+  { file: '/press/carlos-rising-logo-red.svg', bg: 'var(--cream)', fg: 'var(--red)', label: 'Sign-red on cream', border: true },
+  { file: '/press/carlos-rising-logo-cream.svg', bg: 'var(--ink)', fg: 'var(--cream)', label: 'Cream on ink' },
+  { file: '/press/carlos-rising-logo-cream.svg', bg: 'var(--red)', fg: 'var(--cream)', label: 'Cream on sign-red' },
+];
+const sections = ['Bio', 'Listen', 'Press', 'Photos', 'Logos', 'Live', 'Contact'];
+---
+<Base title="EPK" description={`Electronic press kit for ${site.name}: bio, music, photos, logos and booking contact.`}>
+  <!-- COVER -->
+  <section class="cover on-ink">
+    <div class="wrap cover-in">
+      <div>
+        <span class="eyebrow">Electronic Press Kit</span>
+        <h1 class="cover-title">Carlos<br />Rising</h1>
+        <p class="cover-one">{bio.oneLine}</p>
+        <div class="btn-row">
+          <a class="btn" href={`mailto:${site.bookingEmail}?subject=Booking inquiry`}>Book Carlos</a>
+          <button class="btn ghost" onclick="window.print()">Save as PDF</button>
+        </div>
+      </div>
+      <div class="cover-art">
+        <img src="/images/carlos-portrait.jpg" alt="Carlos Rising" />
+        <Logo size="72px" color="var(--cream)" class="cover-logo" />
+      </div>
+    </div>
+    <div class="wrap facts">
+      <div><span>Genre</span>{site.genre}</div>
+      <div><span>Based in</span>{site.location}</div>
+      <div><span>Booking</span><a href={`mailto:${site.bookingEmail}`}>{site.bookingEmail}</a></div>
+      <div><span>Social</span>{site.handle}</div>
+    </div>
+    <Stripes class="wide thin" />
+  </section>
+
+  <!-- JUMP NAV -->
+  <nav class="jump" aria-label="EPK sections">
+    <div class="wrap jump-in">{sections.map((s) => <a href={`#${s.toLowerCase()}`}>{s}</a>)}</div>
+  </nav>
+
+  <!-- BIO -->
+  <section id="bio" class="section">
+    <div class="wrap bio">
+      <div>
+        <span class="eyebrow">01 · Bio</span>
+        <h2>About Carlos</h2>
+        <div class="stats">{stats.map((s) => <div><span class="title">{s.value}</span><small>{s.label}</small></div>)}</div>
+      </div>
+      <div>
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="long">Full bio</button>
+          <button role="tab" aria-selected="false" data-tab="short">Short bio</button>
+          <button role="tab" aria-selected="false" data-tab="one">One line</button>
+        </div>
+        <div class="bio-panel" data-panel="long">{bio.long.map((p) => <p>{p}</p>)}</div>
+        <div class="bio-panel" data-panel="short" hidden><p>{bio.short}</p></div>
+        <div class="bio-panel" data-panel="one" hidden><p>{bio.oneLine}</p></div>
+        <button class="copy link" type="button">Copy this bio</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LISTEN -->
+  <section id="listen" class="section on-deep">
+    <div class="wrap">
+      <span class="eyebrow">02 · Listen</span><h2>Music</h2>
+      <div class="listen">
+        {spotifyEmbed
+          ? <iframe class="spotify" src={`https://open.spotify.com/embed/${spotifyEmbed}?utm_source=generator`} height="380" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Listen on Spotify"></iframe>
+          : <div class="placeholder">Spotify player — add your link in <code>src/site.config.ts</code>.</div>}
+        <div class="rels">
+          {releases.map((r) => <a href={r.link} class="rel"><img src={r.cover} alt="" loading="lazy" /><div><small class="eyebrow">{r.type} · {r.year}</small><span class="title">{r.title}</span></div></a>)}
+        </div>
+      </div>
+      {videos.length > 0 && <div class="grid c2" style="margin-top:48px">{videos.slice(0, 2).map((v) => <div class="video"><iframe src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={v.title} loading="lazy" allowfullscreen></iframe></div>)}</div>}
+    </div>
+  </section>
+
+  <!-- PRESS -->
+  <section id="press" class="section">
+    <div class="wrap">
+      <span class="eyebrow">03 · Press</span><h2>What people say</h2>
+      <div class="quotes">
+        {press.map((q, i) => (
+          <figure class:list={['quote reveal', i % 3 === 0 ? 'q-red' : i % 3 === 1 ? 'q-mustard' : 'q-denim']}>
+            <blockquote>“{q.quote}”</blockquote>
+            <figcaption>— {q.source}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTOS -->
+  <section id="photos" class="section on-ink">
+    <div class="wrap">
+      <div class="head-row">
+        <div><span class="eyebrow">04 · Photos</span><h2>Press photos</h2></div>
+        <p class="muted-l">Hi-res. Free to use for press with credit.</p>
+      </div>
+      <div class="photos">
+        {photos.map((p) => (
+          <a href={p.src} download class="photo">
+            <img src={p.thumb} alt={`Carlos Rising press photo — ${p.label}`} loading="lazy" />
+            <span>{p.label}<b>Download ↓</b></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGOS -->
+  <section id="logos" class="section">
+    <div class="wrap">
+      <span class="eyebrow">05 · Logos & colors</span><h2>Brand assets</h2>
+      <p class="lede">Always one color. The guitar outline is see-through.</p>
+      <div class="logos">
+        {logos.map((l) => (
+          <a href={l.file} download class:list={['logo-tile', { bordered: l.border }]} style={`background:${l.bg}`}>
+            <Logo size="34%" color={l.fg} />
+            <span class="logo-cap">{l.label} <b>SVG ↓</b></span>
+          </a>
+        ))}
+      </div>
+      <div class="swatches">
+        {[['Cream', '#F3EADF'], ['Mustard', '#DFA63C'], ['Denim', '#8AB3D1'], ['Sign-red', '#B5452F'], ['Ink', '#2A2522']].map(([n, h]) => (
+          <button class="sw" style={`--c:${h}`} data-hex={h} type="button"><span class="chip"></span><b>{n}</b><code>{h}</code></button>
+        ))}
+      </div>
+      <p class="muted fonts">Fonts: <b>Fraunces Black</b> for titles · <b>Inter</b> for everything else. Both free on Google Fonts.</p>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section id="live" class="section on-deep">
+    <div class="wrap live">
+      <div>
+        <span class="eyebrow">06 · Live</span><h2>Shows & setup</h2>
+        <p class="lede">{epkExtras.setup}</p>
+        <div class="btn-row">
+          {epkExtras.techRider && <a class="btn ghost" href={epkExtras.techRider} download>Tech rider</a>}
+          {epkExtras.stagePlot && <a class="btn ghost" href={epkExtras.stagePlot} download>Stage plot</a>}
+        </div>
+      </div>
+      <div>{up.length ? <ShowList shows={up} /> : <div class="placeholder">No upcoming dates listed.</div>}</div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section on-red">
+    <div class="wrap end">
+      <Logo size="80px" color="var(--cream)" />
+      <h2>Booking & press</h2>
+      <a class="title end-mail" href={`mailto:${site.bookingEmail}`}>{site.bookingEmail}</a>
+      <Social />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cover { padding-top: clamp(48px, 8vw, 96px); }
+  .cover-in { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+  .cover-title { font-size: clamp(4rem, 12vw, 10rem); line-height: .85; color: var(--cream); }
+  .cover-one { font-size: clamp(1.15rem, 1.8vw, 1.4rem); max-width: 40ch; color: #DDD2C4; margin-bottom: 32px; }
+  .cover-art { position: relative; max-width: 440px; justify-self: end; width: 100%; }
+  .cover-art img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+  .cover-art :global(.cover-logo) { position: absolute; left: 0; bottom: 6%; background: var(--red); padding: 18px; border-radius: 50%; box-sizing: content-box; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding-top: 56px; padding-bottom: 40px; margin-top: 56px; border-top: 1px solid #4A423D; }
+  .facts div { display: grid; gap: 4px; font-size: .98rem; word-break: break-word; }
+  .facts span { font-size: .7rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--mustard); }
+  .facts a { text-decoration: none; } .facts a:hover { color: var(--mustard); }
+
+  .jump { position: sticky; top: 70px; z-index: 40; background: var(--cream); border-bottom: 1px solid var(--line); }
+  .jump-in { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .jump a { padding: 14px 14px; font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .jump a:hover { color: var(--red); }
+  section[id] { scroll-margin-top: 120px; }
+
+  .bio { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(32px, 6vw, 96px); }
+  .stats { display: grid; gap: 20px; margin-top: 32px; }
+  .stats div { display: grid; border-top: 2px solid var(--ink); padding-top: 12px; }
+  .stats .title { font-size: clamp(2.6rem, 5vw, 3.6rem); color: var(--red); line-height: 1; }
+  .stats small { font-size: .85rem; color: var(--ink-soft); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tabs button { font: 600 .78rem/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; padding: 12px 16px; border: 1.5px solid var(--ink); background: none; color: var(--ink); border-radius: var(--radius); cursor: pointer; }
+  .tabs button[aria-selected='true'] { background: var(--ink); color: var(--cream); }
+  .bio-panel p { font-size: 1.12rem; line-height: 1.75; }
+  .copy { background: none; border-top: 0; border-left: 0; border-right: 0; font: inherit; font-weight: 600; cursor: pointer; color: var(--ink); }
+
+  .listen { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; margin-top: 32px; }
+  .spotify { width: 100%; border: 0; border-radius: 12px; }
+  .rels { display: grid; gap: 14px; align-content: start; }
+  .rel { display: flex; gap: 16px; align-items: center; text-decoration: none; }
+  .rel img { width: 84px; height: 84px; object-fit: cover; border-radius: 2px; }
+  .rel .eyebrow { margin: 0 0 2px; } .rel .title { font-size: 1.5rem; display: block; }
+  .rel:hover .title { color: var(--red); }
+
+  .quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; margin-top: 40px; }
+  .quote { margin: 0; padding: 36px; border-radius: var(--radius); background: var(--cream-deep); border-top: 8px solid var(--red); }
+  .q-mustard { border-color: var(--mustard); } .q-denim { border-color: var(--denim); }
+  .quote blockquote { margin: 0 0 18px; font-family: var(--font-title); font-weight: 900; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.15; letter-spacing: -.01em; }
+  .quote figcaption { font-size: .82rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+
+  .muted-l { color: #CFC4B6; margin: 0; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; }
+  .photo { position: relative; text-decoration: none; overflow: hidden; border-radius: var(--radius); }
+  .photo img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .5s; }
+  .photo:hover img { transform: scale(1.03); }
+  .photo span { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 14px 18px; background: var(--cream); color: var(--ink); font-size: .9rem; }
+  .photo b { color: var(--red); }
+
+  .logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
+  .logo-tile { aspect-ratio: 3/4; display: grid; place-items: center; position: relative; text-decoration: none; border-radius: 2px; }
+  .logo-tile.bordered { border: 1px solid var(--line); }
+  .logo-cap { position: absolute; left: 0; right: 0; bottom: -32px; font-size: .82rem; color: var(--ink-soft); display: flex; justify-content: space-between; }
+  .logo-cap b { color: var(--red); }
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 72px; }
+  .sw { display: grid; gap: 4px; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--ink); }
+  .chip { height: 88px; background: var(--c); border-radius: 2px; border: 1px solid var(--line); transition: transform .2s; }
+  .sw:hover .chip { transform: translateY(-3px); }
+  .sw code { font-size: .8rem; color: var(--ink-soft); }
+  .fonts { margin-top: 28px; }
+
+  .live { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(32px, 6vw, 80px); }
+  .end { display: grid; justify-items: center; text-align: center; gap: 16px; }
+  .end h2 { margin: 12px 0 0; }
+  .end-mail { font-size: clamp(1.4rem, 4vw, 2.8rem); text-decoration: none; word-break: break-word; }
+  .end-mail:hover { color: var(--mustard); }
+
+  @media (max-width: 900px) {
+    .cover-in, .bio, .listen, .live { grid-template-columns: 1fr; }
+    .cover-art { justify-self: start; max-width: 320px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    .logos { grid-template-columns: 1fr; gap: 52px; } .logo-tile { aspect-ratio: 4/3; }
+    .swatches { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* Print / Save as PDF: a clean one-sheet-ish EPK */
+  @media print {
+    :global(.hdr), :global(.ftr), .jump, .btn-row, .tabs, .copy, iframe, .placeholder { display: none !important; }
+    :global(.reveal) { opacity: 1 !important; transform: none !important; }
+    :global(body) { font-size: 11pt; }
+    .section { padding: 24pt 0 !important; break-inside: avoid; }
+    .bio-panel[hidden] { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.tabs button');
+  const panels = document.querySelectorAll<HTMLElement>('.bio-panel');
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+    panels.forEach((p) => (p.hidden = p.dataset.panel !== t.dataset.tab));
+  }));
+  const copy = document.querySelector<HTMLButtonElement>('.copy')!;
+  copy.addEventListener('click', async () => {
+    const p = [...panels].find((x) => !x.hidden)!;
+    try { await navigator.clipboard.writeText(p.innerText.trim()); copy.textContent = 'Copied ✓'; } catch { copy.textContent = 'Select & copy manually'; }
+    setTimeout(() => (copy.textContent = 'Copy this bio'), 2000);
+  });
+  document.querySelectorAll<HTMLButtonElement>('.sw').forEach((b) => b.addEventListener('click', async () => {
+    const code = b.querySelector('code')!; const hex = b.dataset.hex!;
+    try { await navigator.clipboard.writeText(hex); code.textContent = 'Copied ✓'; setTimeout(() => (code.textContent = hex), 1500); } catch {}
+  }));
+</script>
