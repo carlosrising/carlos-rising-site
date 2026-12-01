@@ -274,7 +274,7 @@ const clip = (seed: number) => {
   .tabs button {
     font: 700 .7rem/1 var(--font-body); letter-spacing: .18em; text-transform: uppercase; cursor: pointer;
     padding: 12px 18px 10px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0;
-    background: var(--cream-deep); color: var(--ink-soft); translate: 0 4px; transition: translate .15s steps(2, end);
+    background: var(--cream-deep); color: var(--ink-soft); translate: 0 4px; transition: translate .3s var(--spring), background .2s;
   }
   .tabs button[aria-selected='true'] { background: var(--mustard); color: var(--ink); translate: 0 2px; }
   .folder-paper { position: relative; border: 2px solid var(--ink); padding: clamp(24px, 4vw, 44px); border-top: 8px solid var(--mustard); }

@@ -181,13 +181,15 @@ const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('e
     padding: 30px 22px 26px; background: var(--paper); border: 2px solid var(--ink); outline: 1.5px solid var(--ink); outline-offset: -8px;
     box-shadow: 6px 6px 0 var(--ink);
   }
-  .hcard:hover { box-shadow: 3px 3px 0 var(--ink); }
+  .hcard:hover { box-shadow: 3px 3px 0 var(--ink); transform: rotate(var(--r)) translate(3px, 3px); }
   .hcard .label { color: var(--red); }
   .hcard-t { font-size: clamp(1.6rem, 2.6vw, 2.1rem); margin: 0; }
   .hcard-m { font-size: .92rem; color: var(--ink-soft); line-height: 1.4; }
   .hcard .stripes { width: 72px; margin-top: 6px; }
   .play { width: 46px; height: 46px; border-radius: 50%; background: var(--red); color: var(--cream); display: grid; place-items: center; font-size: .95rem; padding-left: 3px; margin-top: 4px; }
-  .hcard:hover .play { animation: wiggle .3s steps(1, end) infinite; }
+  .hcard { transition: box-shadow .3s var(--soft), transform .3s var(--spring); }
+  .hcard:hover .play { transform: scale(1.12) rotate(-8deg); }
+  .play { transition: transform .4s var(--spring); }
   .stamp { justify-self: center; }
   .postmark { position: absolute; left: -54px; bottom: 36px; width: 128px; color: var(--ink); opacity: .78; rotate: -16deg; mix-blend-mode: multiply; }
   .postmark svg { width: 100%; height: auto; font-family: var(--font-body); }

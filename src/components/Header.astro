@@ -35,14 +35,14 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
   .side { display: flex; gap: clamp(4px, 2vw, 22px); }
   .side.r { justify-content: flex-end; }
   .side a { position: relative; text-decoration: none; font: 700 .76rem/1 var(--font-body); letter-spacing: .2em; text-transform: uppercase; padding: 10px 6px; }
-  .side a::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 2px; height: 3px; background: var(--mustard); transform: scaleX(0); transform-origin: left; transition: transform .24s steps(4, end); }
+  .side a::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 2px; height: 3px; background: var(--mustard); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--soft); }
   .side a:hover::after, .side a[aria-current='page']::after { transform: scaleX(1); }
   .side a[aria-current='page'] { color: var(--red); }
   .menu-btn { display: none; background: var(--paper); cursor: pointer; justify-self: end; grid-column: 3; grid-row: 1; }
 
   .curtain[hidden] { display: none; }
   .curtain { position: fixed; inset: 0; z-index: 49; padding: 120px var(--gutter) 40px; display: grid; align-content: start; justify-items: center; gap: 32px; }
-  .curtain:not([hidden]) { animation: drop-curtain .4s steps(4, end); }
+  .curtain:not([hidden]) { animation: drop-curtain .6s var(--soft); }
   @keyframes drop-curtain { from { transform: translateY(-100%); } }
   .c-nav { display: grid; justify-items: center; gap: 6px; }
   .c-nav a { font: 900 clamp(2.4rem, 11vw, 3.4rem)/1.15 var(--font-title); text-decoration: none; letter-spacing: -.02em; }
@@ -63,6 +63,6 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
     b.setAttribute('aria-expanded', String(open));
     b.textContent = open ? 'Close' : 'Menu';
     document.body.style.overflow = open ? 'hidden' : '';
-    if (open) c.querySelectorAll('.stop').forEach((a) => { a.classList.remove('in'); void (a as HTMLElement).offsetWidth; a.classList.add('in'); });
+    if (open) c.querySelectorAll('.stop').forEach((a) => { a.classList.remove('in', 'done'); void (a as HTMLElement).offsetWidth; a.classList.add('in'); });
   });
 </script>

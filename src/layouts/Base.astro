@@ -59,6 +59,7 @@ const ogImage = new URL(image, site.url);
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       }), { rootMargin: '0px 0px -10% 0px' });
       document.querySelectorAll('.stop, .cut-lazy').forEach((el) => io.observe(el));
+      document.addEventListener('animationend', (e) => { const t = e.target as HTMLElement; if (e.animationName === 'placed' && t.classList.contains('stop')) t.classList.add('done'); });
     };
     const waiting = document.getElementById('intro') && !document.documentElement.matches('.intro-seen, .no-intro');
     if (waiting) window.addEventListener('intro:torn', () => setTimeout(start, 350), { once: true }); else start();
