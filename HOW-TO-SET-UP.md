@@ -4,9 +4,9 @@ This site is built with **Astro**, a modern framework for fast, design-focused s
 
 ---
 
-## 1. Put your real content in (about 30 minutes)
+## 1. Your content
 
-Almost everything lives in **one file: `src/site.config.ts`**. Every line marked `// REPLACE` is placeholder text.
+Your bio, links, music, videos, press and photos were brought over from your Squarespace site. Almost everything lives in **one file: `src/site.config.ts`**.
 
 | What | Where in `site.config.ts` |
 |---|---|

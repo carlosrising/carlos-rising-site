@@ -9,7 +9,7 @@ const { from = 'var(--cream)' } = Astro.props;
 const credits: [string, string, string?][] = [
   ['Starring', site.name],
   ['Booking', site.bookingEmail, `mailto:${site.bookingEmail}`],
-  ['Correspondence', site.generalEmail, `mailto:${site.generalEmail}`],
+  ...(site.generalEmail ? [['Correspondence', site.generalEmail, `mailto:${site.generalEmail}`] as [string, string, string]] : []),
   ['Filmed on location in', site.location],
   ['Featuring', 'Every living room that ever let us in'],
 ];

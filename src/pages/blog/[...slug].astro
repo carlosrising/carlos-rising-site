@@ -10,6 +10,7 @@ export async function getStaticPaths() {
 }
 const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
+const signed = /carlos( rising)?\W*$/i.test((post.body ?? '').trim());
 ---
 <Base title={post.data.title} description={post.data.excerpt} image={post.data.cover} end="var(--cream-deep)">
   <article>
@@ -23,7 +24,7 @@ const { Content } = await render(post);
     {post.data.cover && (
       <div class="wrap"><figure class="cover stop tilt-l2"><span class="tape"></span><img src={post.data.cover} alt="" /></figure></div>
     )}
-    <div class="wrap"><div class="letter card-paper"><div class="prose"><Content /></div><p class="sig title">— Carlos</p></div></div>
+    <div class="wrap"><div class="letter card-paper"><div class="prose"><Content /></div>{!signed && <p class="sig title">— Carlos</p>}</div></div>
   </article>
   <Torn from="var(--cream)" to="var(--cream-deep)" seed={33} />
   <nav class="bg-deep pager-wrap"><div class="wrap pager">
@@ -49,6 +50,8 @@ const { Content } = await render(post);
   .prose :global(blockquote) { margin: 2em 0; padding: 16px 22px; border: 2px dashed var(--red); font-size: 1rem; color: var(--ink-soft); rotate: -.5deg; }
   .prose :global(blockquote p) { margin: 0; }
   .prose :global(iframe) { width: 100%; border: 0; }
+  .prose :global(.video-embed) { position: relative; aspect-ratio: 16/9; margin: 2em 0; border: 10px solid var(--ink); }
+  .prose :global(.video-embed iframe) { position: absolute; inset: 0; height: 100%; }
   .sig { font-size: 2rem; font-style: italic; color: var(--red); margin: 24px 0 0; text-align: right; }
   .pager-wrap { padding: 40px 0 72px; }
   .pager { display: flex; justify-content: space-between; gap: 24px; }

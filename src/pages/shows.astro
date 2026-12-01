@@ -10,12 +10,12 @@ import { upcomingShows, pastShows } from '../lib';
 const up = upcomingShows(), past = pastShows();
 ---
 <Base title="Shows" description="Upcoming Carlos Rising shows and the House Show Tour." end={past.length ? 'var(--cream-deep)' : 'var(--red)'}>
-  <PageHero no="Admit One" kicker="The House Show Tour" title="Shows" sub="Most of these are in living rooms. RSVP and the address comes to your inbox." seed={6} />
+  <PageHero no="Admit One" kicker="House Shows & Gatherings" title="Shows" sub="Music is best heard up close. Most shows are in living rooms: RSVP and the address comes to your inbox." seed={6} />
   <Marquee tone="ink" items={['Now booking', 'Living rooms', 'Backyards', 'Barns', 'Bookshops', 'Front porches']} />
   <section class="section bg-mustard">
     <div class="wrap">
       <Chapter kicker="Coming Soon" title="Upcoming" seed={9} />
-      {up.length ? <ShowList shows={up} /> : <div class="placeholder">No dates announced right now — check back soon.</div>}
+      {up.length ? <ShowList shows={up} /> : <p class="lede center" style="margin:0 auto;max-width:40ch">No dates on the calendar right now. Follow along on Instagram for the next one, or host it yourself.</p>}
     </div>
   </section>
   <Torn from="var(--mustard)" to="var(--red)" seed={14} />

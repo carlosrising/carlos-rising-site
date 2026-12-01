@@ -15,3 +15,15 @@
   from = "/press"
   to = "/epk"
   status = 301
+[[redirects]]
+  from = "/song-links"
+  to = "/links"
+  status = 301
+[[redirects]]
+  from = "/cart"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/press-kit"
+  to = "/epk"
+  status = 301

@@ -7,14 +7,11 @@ import Torn from '../components/Torn.astro';
 import Chapter from '../components/Chapter.astro';
 import Cut from '../components/Cut.astro';
 import Sleeve from '../components/Sleeve.astro';
-import { site, bio, stats, press, releases, videos, spotifyEmbed, epkExtras } from '../site.config';
+import { site, bio, stats, press, releases, videos, spotifyEmbed, epkExtras, albumLinks, articles, pressPhotos } from '../site.config';
 import { upcomingShows, rng, roman } from '../lib';
 
 const up = upcomingShows().slice(0, 4);
-const photos = [
-  { src: '/press/carlos-rising-press-photo-1.jpg', thumb: '/images/carlos-wall.jpg', label: 'The Wall · Landscape' },
-  { src: '/press/carlos-rising-press-photo-2.jpg', thumb: '/images/carlos-portrait.jpg', label: 'The Wall · Square' },
-];
+const photos = pressPhotos.map((p) => ({ src: `/press/carlos-rising-${p.name}.jpg`, thumb: `/images/press/${p.name}.jpg`, label: p.label }));
 const logos = [
   { file: '/press/carlos-rising-logo-red.svg', bg: 'var(--paper)', fg: 'var(--red)', label: 'Sign-red on cream' },
   { file: '/press/carlos-rising-logo-cream.svg', bg: 'var(--ink)', fg: 'var(--cream)', label: 'Cream on ink' },
@@ -117,12 +114,18 @@ const clip = (seed: number) => {
     <div class="wrap">
       <Chapter kicker="Part II" title="The Music" seed={24} />
       <div class="sleeves">{releases.map((r, i) => <Sleeve {...r} i={i} />)}</div>
+      {albumLinks.length > 0 && (
+        <div class="album-links">
+          <span class="label">Stream “{releases[0]?.title}” on</span>
+          <div class="btn-row center">{albumLinks.map((a) => <a class="btn paper" href={a.url} target="_blank" rel="noopener">{a.name}</a>)}</div>
+        </div>
+      )}
       <div class="player">
         {spotifyEmbed
           ? <iframe src={`https://open.spotify.com/embed/${spotifyEmbed}?utm_source=generator&theme=0`} height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Listen on Spotify"></iframe>
           : <div class="placeholder">Spotify player — add your link in <code>src/site.config.ts</code>.</div>}
       </div>
-      {videos.length > 0 && <div class="vids">{videos.slice(0, 2).map((v) => <div class="vid"><iframe src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={v.title} loading="lazy" allowfullscreen></iframe></div>)}</div>}
+      {videos.length > 0 && <div class="vids">{videos.slice(0, 4).map((v) => <div class="vid"><iframe src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={v.title} loading="lazy" allowfullscreen></iframe></div>)}</div>}
     </div>
   </section>
   <Torn from="var(--ink)" to="var(--cream)" seed={26} />
@@ -143,6 +146,18 @@ const clip = (seed: number) => {
           </figure>
         ))}
       </div>
+      {articles.length > 0 && (
+        <div class="articles">
+          <span class="label art-k">In the papers</span>
+          <ul>
+            {articles.map((a, i) => (
+              <li><a class="article stop" style={`--d:${i * .05}s`} href={a.url} target="_blank" rel="noopener">
+                <span class="label art-o">{a.outlet}</span><span class="art-t">{a.title}</span><span class="art-a" aria-hidden="true">↗</span>
+              </a></li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   </section>
 
@@ -198,11 +213,10 @@ const clip = (seed: number) => {
         <span class="label">Technical requirements</span>
         <p>{epkExtras.setup}</p>
         <div class="btn-row center">
-          {epkExtras.techRider && <a class="btn paper" href={epkExtras.techRider} download>Tech rider ↓</a>}
-          {epkExtras.stagePlot && <a class="btn paper" href={epkExtras.stagePlot} download>Stage plot ↓</a>}
+          {epkExtras.stagePlots.map((p) => <a class="btn paper" href={p.file} target="_blank" rel="noopener">{p.label} ↓</a>)}
         </div>
       </div>
-      {up.length ? <ShowList shows={up} /> : <div class="placeholder">No upcoming dates listed.</div>}
+      {up.length > 0 && <ShowList shows={up} />}
     </div>
   </section>
   <Torn from="var(--denim)" to="var(--cream)" seed={55} flip />
@@ -293,7 +307,7 @@ const clip = (seed: number) => {
   .badge .label { font-size: .58rem; max-width: 12ch; line-height: 1.5; }
 
   /* MUSIC */
-  .sleeves { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(40px, 6vw, 96px); margin-bottom: 56px; }
+  .sleeves { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(36px, 4vw, 56px); margin-bottom: 56px; }
   .player { max-width: 760px; margin: 0 auto; }
   .player iframe { width: 100%; border: 0; border-radius: 12px; }
   .vids { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 28px; margin-top: 48px; }
@@ -309,10 +323,23 @@ const clip = (seed: number) => {
   .clip-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; border-top: 1px solid var(--ink); padding-top: 12px; }
   .clip-cols i { height: 46px; background: repeating-linear-gradient(var(--line) 0 3px, transparent 3px 8px); }
 
+  .album-links { display: grid; justify-items: center; gap: 16px; margin: -16px 0 56px; }
+  .album-links .label { color: var(--mustard); }
+  .album-links .btn { padding: .9em 1.2em .85em; font-size: .72rem; }
+  .articles { max-width: 860px; margin: clamp(56px, 7vw, 88px) auto 0; text-align: center; }
+  .art-k { color: var(--red); margin-bottom: 22px; }
+  .articles ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; text-align: left; }
+  .article { display: grid; grid-template-columns: 170px 1fr auto; gap: 18px; align-items: center; text-decoration: none; padding: 16px 20px; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); transition: box-shadow .25s var(--soft), translate .25s var(--spring); }
+  .article:hover { box-shadow: 1px 1px 0 var(--ink); translate: 3px 3px; }
+  .art-o { color: var(--red); font-size: .6rem; line-height: 1.5; }
+  .art-t { font: 900 1.08rem/1.25 var(--font-title); }
+  .art-a { width: 32px; height: 32px; border: 2px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-weight: 700; }
+  @media (max-width: 640px) { .article { grid-template-columns: 1fr auto; gap: 6px 14px; } .art-o { grid-column: 1 / -1; } }
+
   /* PHOTOS */
   .photos { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(32px, 5vw, 64px); }
-  .polaroid { position: relative; background: var(--paper); padding: 14px 14px 18px; width: min(100%, 400px); text-decoration: none; color: var(--ink); box-shadow: 0 18px 30px -14px rgba(42,37,34,.55); display: grid; }
-  .polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .polaroid { position: relative; background: var(--paper); padding: 12px 12px 16px; width: min(100%, 300px); text-decoration: none; color: var(--ink); box-shadow: 0 18px 30px -14px rgba(42,37,34,.55); display: grid; }
+  .polaroid img { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
   .pol-cap { display: grid; justify-items: center; gap: 6px; padding-top: 14px; }
   .pol-cap .title { font-size: 1.4rem; margin: 0; }
   .pol-cap .label { color: var(--red); font-size: .62rem; }

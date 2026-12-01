@@ -32,7 +32,7 @@ const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('e
       <div class="rule"><i></i></div>
 
       <div class="hero-row">
-        <a class="hcard stop tilt-l" style="--d:.5s" href="/shows">
+        <a class="hcard stop tilt-l" style="--d:.5s" href={next ? '/shows' : '/contact?subject=Host a house show'}>
           <span class="label">Next Show</span>
           {next ? (
             <>
@@ -40,7 +40,7 @@ const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('e
               <span class="hcard-m">{nextDate}{next.time && <><br />{next.time}</>}</span>
               <span class="hcard-m">{next.venue}</span>
             </>
-          ) : <span class="title hcard-t">To be<br/>announced</span>}
+          ) : <><span class="title hcard-t">To be<br/>announced</span><span class="hcard-m">Want one at<br />your place?</span></>}
           <span class="stripes center"><span></span><span></span><span></span></span>
         </a>
 
@@ -114,11 +114,11 @@ const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('e
   <!-- ═════ CHAPTER THREE: SHOWS ═════ -->
   <section class="section bg-mustard">
     <div class="wrap">
-      <Chapter n={3} title="On the Road" sub="Most of these are in living rooms. RSVP and the address comes to your inbox." seed={44} />
-      {upcoming.length
-        ? <ShowList shows={upcoming.slice(0, 3)} />
-        : <div class="placeholder">No dates announced right now.</div>}
-      <div class="btn-row center" style="margin-top:44px"><a class="btn paper" href="/shows">Every date</a></div>
+      <Chapter n={3} title="On the Road" sub={upcoming.length ? 'Most of these are in living rooms. RSVP and the address comes to your inbox.' : 'No dates on the calendar right now. Want the next one to be in your living room?'} seed={44} />
+      {upcoming.length > 0 && <ShowList shows={upcoming.slice(0, 3)} />}
+      <div class="btn-row center" style={upcoming.length ? 'margin-top:44px' : ''}>
+        {upcoming.length ? <a class="btn paper" href="/shows">Every date</a> : <a class="btn paper" href="/contact?subject=Host a house show">Host a house show</a>}
+      </div>
     </div>
   </section>
   <Torn from="var(--mustard)" to="var(--cream)" seed={29} />
@@ -196,7 +196,7 @@ const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('e
   .hero-tag { margin: 0 auto 28px; max-width: 34ch; }
 
   /* MUSIC */
-  .sleeves { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(40px, 6vw, 96px); margin-bottom: 64px; }
+  .sleeves { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(36px, 4vw, 56px); margin-bottom: 64px; }
   .player { max-width: 760px; margin: 0 auto; }
   .player iframe { width: 100%; border: 0; border-radius: 12px; }
 

@@ -28,7 +28,7 @@ import { site } from '../site.config';
       </form>
       <aside>
         <div class="env card-paper stop tilt-r" style="--d:.1s"><span class="label">Booking</span><a class="title" href={`mailto:${site.bookingEmail}`}>{site.bookingEmail}</a></div>
-        <div class="env card-paper stop tilt-l2" style="--d:.2s"><span class="label">Everything else</span><a class="title" href={`mailto:${site.generalEmail}`}>{site.generalEmail}</a></div>
+        {site.generalEmail && <div class="env card-paper stop tilt-l2" style="--d:.2s"><span class="label">Everything else</span><a class="title" href={`mailto:${site.generalEmail}`}>{site.generalEmail}</a></div>}
         <div class="env card-paper stop tilt-r2" style="--d:.3s"><span class="label">Follow along</span><Social /></div>
         <div class="env card-paper stop tilt-l" style="--d:.4s"><span class="label">Press</span><p>Photos, bio and logos are in the <a class="link" href="/epk">press kit</a>.</p></div>
       </aside>
