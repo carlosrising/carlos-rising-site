@@ -1,31 +1,46 @@
 ---
 import Base from '../layouts/Base.astro';
-import Stripes from '../components/Stripes.astro';
+import PageHero from '../components/PageHero.astro';
+import Torn from '../components/Torn.astro';
+import Chapter from '../components/Chapter.astro';
 import ShowList from '../components/ShowList.astro';
+import Logo from '../components/Logo.astro';
+import Marquee from '../components/Marquee.astro';
 import { upcomingShows, pastShows } from '../lib';
 const up = upcomingShows(), past = pastShows();
 ---
-<Base title="Shows" description="Upcoming Carlos Rising shows and the House Show Tour.">
-  <section class="page-hero"><div class="wrap">
-    <span class="eyebrow">House Show Tour</span>
-    <h1>Shows</h1>
-    <p class="lede">Most of these are in living rooms. RSVP and the address comes to your inbox.</p>
-    <Stripes />
-  </div></section>
-  <section class="section"><div class="wrap">
-    <h2>Upcoming</h2>
-    {up.length ? <ShowList shows={up} /> : <div class="placeholder">No dates announced right now — check back soon.</div>}
-  </div></section>
-  <section class="section on-red host"><div class="wrap host-in">
-    <div><h2>Bring the show<br/>to your place.</h2><p>Got a living room, a backyard or a porch and twenty friends? Let's talk.</p></div>
-    <a class="btn cream" href="/contact?subject=Host a house show">Host a show</a>
-  </div></section>
-  {past.length > 0 && <section class="section"><div class="wrap">
-    <h2>Past shows</h2>
-    <ShowList shows={past} past />
-  </div></section>}
+<Base title="Shows" description="Upcoming Carlos Rising shows and the House Show Tour." end={past.length ? 'var(--cream-deep)' : 'var(--red)'}>
+  <PageHero no="Admit One" kicker="The House Show Tour" title="Shows" sub="Most of these are in living rooms. RSVP and the address comes to your inbox." seed={6} />
+  <Marquee tone="ink" items={['Now booking', 'Living rooms', 'Backyards', 'Barns', 'Bookshops', 'Front porches']} />
+  <section class="section bg-mustard">
+    <div class="wrap">
+      <Chapter kicker="Coming Soon" title="Upcoming" seed={9} />
+      {up.length ? <ShowList shows={up} /> : <div class="placeholder">No dates announced right now — check back soon.</div>}
+    </div>
+  </section>
+  <Torn from="var(--mustard)" to="var(--red)" seed={14} />
+  <section class="section bg-red">
+    <div class="wrap host">
+      <span class="boil"><Logo size="72px" color="var(--cream)" /></span>
+      <span class="label">A Public Notice</span>
+      <h2>Bring the show<br />to your place.</h2>
+      <p class="lede">Got a living room, a backyard or a porch and twenty friends? Let's talk.</p>
+      <a class="btn paper" href="/contact?subject=Host a house show">Host a show</a>
+    </div>
+  </section>
+  {past.length > 0 && <>
+    <Torn from="var(--red)" to="var(--cream-deep)" seed={19} flip />
+    <section class="section bg-deep">
+      <div class="wrap">
+        <Chapter kicker="The Scrapbook" title="Past Shows" seed={21} />
+        <ShowList shows={past} past />
+      </div>
+    </section>
+  </>}
 </Base>
 <style>
-  .host-in { display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; }
-  .host p { margin: 0; font-size: 1.15rem; opacity: .92; }
+  .host { display: grid; justify-items: center; text-align: center; gap: 16px; }
+  .host .label { color: var(--mustard); }
+  .host h2 { margin: 6px 0 0; font-size: clamp(2.6rem, 7vw, 5rem); line-height: .92; }
+  .host .lede { max-width: 38ch; margin: 0 0 12px; }
 </style>

@@ -1,13 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import Logo from '../components/Logo.astro';
-import Stripes from '../components/Stripes.astro';
 ---
-<Base title="Not found">
-  <section class="section"><div class="wrap center">
-    <Logo size="96px" color="var(--red)" />
-    <h1>Wrong house.</h1><p class="lede">That page isn't here. Maybe it moved when the site did.</p>
-    <Stripes /><a class="btn" href="/">Back home</a>
-  </div></section>
+<Base title="Wrong House">
+  <PageHero kicker="Error 404" title="Wrong House" sub="That page isn't here. Maybe it moved when the site did." seed={2}>
+    <div class="end"><span class="boil"><Logo size="88px" color="var(--red)" /></span><a class="btn" href="/">Back home</a></div>
+  </PageHero>
 </Base>
-<style>.center { display: grid; justify-items: center; text-align: center; gap: 20px; } .center h1 { margin: 12px 0 0; }</style>
+<style>.end { display: grid; justify-items: center; gap: 28px; margin-top: 40px; }</style>

@@ -1,0 +1,30 @@
+---
+// Record sleeve; hover and the vinyl slides out, frame by frame.
+import Logo from './Logo.astro';
+interface Props { title: string; type: string; year: string; cover: string; link: string; i?: number }
+const { title, type, year, cover, link, i = 0 } = Astro.props;
+const labels = ['var(--red)', 'var(--mustard)', 'var(--denim)'];
+---
+<a class:list={['sleeve stop', i % 2 ? 'tilt-r2' : 'tilt-l2']} href={link} style={`--d:${i * 0.12}s;--lbl:${labels[i % 3]}`}>
+  <span class="disc" aria-hidden="true"><span class="disc-lbl"><Logo size="38%" color="var(--ink)" /></span></span>
+  <span class="cover"><img src={cover} alt={`${title} cover`} loading="lazy" /></span>
+  <span class="cap"><span class="label">{type} · {year}</span><span class="title">{title}</span></span>
+</a>
+<style>
+  .sleeve { position: relative; display: grid; width: min(76vw, 300px); text-decoration: none; color: inherit; }
+  .cover { position: relative; z-index: 2; aspect-ratio: 1; background: var(--paper); padding: 10px; box-shadow: 0 14px 24px -10px rgba(0,0,0,.6); }
+  .cover img { width: 100%; height: 100%; object-fit: cover; }
+  .disc {
+    position: absolute; z-index: 1; top: 4%; left: 4%; width: 92%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, var(--lbl) 0 17%, #1b1715 17.5% 19%, transparent 19.5%),
+      repeating-radial-gradient(circle, #1b1715 0 2px, #2c2623 2px 3.5px);
+    display: grid; place-items: center; transition: transform .45s steps(5, end); transform: translateX(12%);
+    box-shadow: 0 6px 14px rgba(0,0,0,.5);
+  }
+  .disc-lbl { width: 34%; aspect-ratio: 1; display: grid; place-items: center; }
+  .sleeve:hover .disc, .sleeve:focus-visible .disc { transform: translateX(42%) rotate(120deg); }
+  .cap { display: grid; justify-items: center; gap: 6px; padding-top: 20px; text-align: center; }
+  .cap .label { color: var(--mustard); }
+  .cap .title { font-size: 1.7rem; margin: 0; }
+  @media (max-width: 640px) { .sleeve:hover .disc { transform: translateX(22%) rotate(90deg); } }
+</style>

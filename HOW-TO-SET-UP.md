@@ -73,6 +73,17 @@ npm run dev      # preview at http://localhost:4321
 npm run build    # makes the final site in /dist
 ```
 
+## The design: "The House Show Picture Show"
+
+Retro, symmetrical and handmade, with your brand colors, fonts, logo and stripes throughout.
+
+- **Opening title card** on the homepage tears in half (once per visit). Turn it off with `design.showIntro` in `src/site.config.ts`.
+- **Stop-motion movement**: things pop into place a few frames at a time, as if placed by hand. Titles drop in letter by letter like cut paper, and the logo "boils" like hand-drawn animation.
+- **Torn-paper edges** between sections, plus film grain and paper texture.
+- **Props**: a postage-stamp hero photo with a postmark, ticket stubs for shows (hover and the stub starts to tear), record sleeves (hover and the vinyl slides out), taped postcards for the blog, newspaper clippings for press quotes, a manila folder for the bio, and a telegram for booking.
+- Every section opens with a "Chapter" title card, and the footer is a "Fin." credits roll.
+- Anyone whose device is set to reduce motion gets a calm, static version automatically.
+
 ## What's included
 
 - **Home**: hero with the "Next show" announcement card (from the brand guide), music, about, shows, host-a-show, merch, latest posts

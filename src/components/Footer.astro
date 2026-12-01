@@ -1,41 +1,52 @@
 ---
 import Logo from './Logo.astro';
-import Stripes from './Stripes.astro';
 import Social from './Social.astro';
+import Torn from './Torn.astro';
+import Cut from './Cut.astro';
 import { nav, site } from '../site.config';
+interface Props { from?: string }
+const { from = 'var(--cream)' } = Astro.props;
+const credits: [string, string, string?][] = [
+  ['Starring', site.name],
+  ['Booking', site.bookingEmail, `mailto:${site.bookingEmail}`],
+  ['Correspondence', site.generalEmail, `mailto:${site.generalEmail}`],
+  ['Filmed on location in', site.location],
+  ['Featuring', 'Every living room that ever let us in'],
+];
 ---
-<footer class="ftr on-ink">
-  <Stripes class="wide thin" />
+<Torn from={from} to="var(--ink)" seed={91} />
+<footer class="ftr bg-ink">
   <div class="wrap ftr-in">
-    <div class="ftr-brand">
-      <Logo size="56px" color="var(--cream)" />
-      <p class="title ftr-name">Carlos<br/>Rising</p>
-    </div>
-    <div>
-      <span class="eyebrow">Explore</span>
-      <ul class="ftr-links">
-        <li><a href="/">Home</a></li>
-        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-      </ul>
-    </div>
-    <div>
-      <span class="eyebrow">Booking</span>
-      <p><a class="link" href={`mailto:${site.bookingEmail}`}>{site.bookingEmail}</a></p>
-      <Social />
-    </div>
+    <div class="boil"><Logo size="64px" color="var(--cream)" /></div>
+    <p class="title fin"><Cut text="Fin." seed={5} base="0s" class="cut-lazy" /></p>
+    <dl class="credits">
+      {credits.map(([role, name, href]) => (
+        <div><dt>{role}</dt><dd>{href ? <a href={href}>{name}</a> : name}</dd></div>
+      ))}
+    </dl>
+    <Social class="center" />
+    <nav class="ftr-nav"><a href="/">Home</a>{nav.map((n) => <a href={n.href}>{n.label}</a>)}</nav>
   </div>
+  <div class="stripes wide thin"><span></span><span></span><span></span></div>
   <div class="wrap ftr-bottom">
     <span>© {new Date().getFullYear()} {site.name}</span>
     <span>carlosrising.com · {site.handle}</span>
   </div>
 </footer>
 <style>
-  .ftr-in { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 40px; padding-top: 72px; padding-bottom: 56px; }
-  .ftr-brand { display: flex; gap: 18px; align-items: center; }
-  .ftr-name { font-size: 2.4rem; margin: 0; line-height: .9; }
-  .ftr-links { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-  .ftr-links a { text-decoration: none; opacity: .85; } .ftr-links a:hover { opacity: 1; color: var(--mustard); }
-  .ftr p { margin-bottom: 18px; }
-  .ftr-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 22px; padding-bottom: 28px; border-top: 1px solid #4A423D; font-size: .8rem; letter-spacing: .06em; color: #A99D90; }
-  @media (max-width: 760px) { .ftr-in { grid-template-columns: 1fr; gap: 32px; } }
+  .ftr-in { display: grid; justify-items: center; text-align: center; gap: 28px; padding-top: 72px; padding-bottom: 64px; }
+  .fin { font-size: clamp(4rem, 12vw, 8rem); margin: 0; font-style: italic; }
+  .credits { display: grid; gap: 10px; margin: 8px 0 12px; width: min(100%, 640px); }
+  .credits div { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: baseline; }
+  .credits dt { text-align: right; font: 700 .66rem/1.4 var(--font-body); letter-spacing: .26em; text-transform: uppercase; color: var(--mustard); }
+  .credits dd { margin: 0; text-align: left; font-size: 1rem; word-break: break-word; }
+  .credits a { text-decoration: none; } .credits a:hover { color: var(--mustard); }
+  .ftr-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
+  .ftr-nav a { text-decoration: none; font: 700 .72rem/1 var(--font-body); letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
+  .ftr-nav a:hover { opacity: 1; color: var(--mustard); }
+  .ftr-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 20px; padding-bottom: 26px; font-size: .78rem; letter-spacing: .06em; color: #A99D90; }
+  @media (max-width: 520px) {
+    .credits div { grid-template-columns: 1fr; gap: 2px; } .credits dt, .credits dd { text-align: center; }
+    .ftr-bottom { justify-content: center; }
+  }
 </style>

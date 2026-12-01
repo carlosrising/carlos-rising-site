@@ -1,13 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import Logo from '../components/Logo.astro';
-import Stripes from '../components/Stripes.astro';
 ---
-<Base title="Thanks">
-  <section class="section"><div class="wrap center">
-    <Logo size="96px" color="var(--red)" />
-    <h1>Thanks!</h1><p class="lede">Got your message. I'll get back to you soon.</p>
-    <Stripes /><a class="btn" href="/">Back home</a>
-  </div></section>
+<Base title="Message Received">
+  <PageHero kicker="Thank You" title="Message Received" sub="Your letter is on its way. I'll write back soon." seed={2}>
+    <div class="end"><span class="boil"><Logo size="88px" color="var(--red)" /></span><a class="btn" href="/">Back home</a></div>
+  </PageHero>
 </Base>
-<style>.center { display: grid; justify-items: center; text-align: center; gap: 20px; } .center h1 { margin: 12px 0 0; }</style>
+<style>.end { display: grid; justify-items: center; gap: 28px; margin-top: 40px; }</style>

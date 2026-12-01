@@ -1,0 +1,23 @@
+---
+// Interior page title card: framed, centered, cut-paper title.
+import Cut from './Cut.astro';
+interface Props { kicker: string; title: string; sub?: string; no?: string; seed?: number }
+const { kicker, title, sub, no = '', seed = 5 } = Astro.props;
+---
+<section class="ph">
+  <div class="wrap">
+    <div class="ph-top"><span class="label">{no}</span><span class="label ph-k">{kicker}</span><span class="label">Carlos Rising</span></div>
+    <h1 class="ph-t"><Cut text={title} seed={seed} class="cut-lazy" /></h1>
+    <div class="rule"><i></i></div>
+    {sub && <p class="lede ph-s">{sub}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .ph { text-align: center; padding: clamp(28px, 5vw, 56px) 0 clamp(48px, 7vw, 88px); }
+  .ph-top { display: flex; justify-content: space-between; border-block: 2px solid var(--ink); padding: 10px 0 9px; margin-bottom: clamp(28px, 5vw, 56px); }
+  .ph-k { color: var(--red); }
+  .ph-t { font-size: clamp(3.4rem, 11vw, 8.5rem); line-height: .9; margin: 0 0 .2em; }
+  .ph-s { max-width: 44ch; margin: 24px auto 0; }
+  @media (max-width: 520px) { .ph-top .label:first-child, .ph-top .label:last-child { display: none; } .ph-top { justify-content: center; } }
+</style>

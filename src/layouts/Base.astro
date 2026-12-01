@@ -2,9 +2,10 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../site.config';
-interface Props { title?: string; description?: string; image?: string; noChrome?: boolean }
-const { title, description = site.description, image = '/images/carlos-wall.jpg', noChrome = false } = Astro.props;
+import Intro from '../components/Intro.astro';
+import { site, design } from '../site.config';
+interface Props { title?: string; description?: string; image?: string; intro?: boolean; end?: string }
+const { title, description = site.description, image = '/images/carlos-wall.jpg', intro = false, end } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, site.url);
 const ogImage = new URL(image, site.url);
@@ -18,7 +19,7 @@ const ogImage = new URL(image, site.url);
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <meta name="theme-color" content="#F3EADF" />
+  <meta name="theme-color" content="#B5452F" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
@@ -28,17 +29,52 @@ const ogImage = new URL(image, site.url);
   <link rel="alternate" type="application/rss+xml" title={`${site.name} — Blog`} href="/rss.xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <slot name="head" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,900;1,9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script is:inline>
+    // Skip the tear-away intro if already seen this visit, or if motion is reduced.
+    try { if (sessionStorage.getItem('cr-intro')) document.documentElement.classList.add('intro-seen'); } catch (e) {}
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('no-intro');
+  </script>
 </head>
 <body>
   <a href="#main" class="sr-only">Skip to content</a>
-  {!noChrome && <Header />}
+
+  <!-- Hand-drawn "boil" filters (3 frames, cycled by .boil) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="boil-1"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="1" /><feDisplacementMap in="SourceGraphic" scale="3.2" /></filter>
+    <filter id="boil-2"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="3.2" /></filter>
+    <filter id="boil-3"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="13" /><feDisplacementMap in="SourceGraphic" scale="3.2" /></filter>
+  </svg>
+
+  {intro && design.showIntro && <Intro />}
+  <Header />
   <main id="main"><slot /></main>
-  {!noChrome && <Footer />}
+  <Footer from={end} />
+  <div class="grain" aria-hidden="true"></div>
+
   <script>
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    // Stop-motion entrances: elements get placed when they scroll into view.
+    const start = () => {
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      }), { rootMargin: '0px 0px -10% 0px' });
+      document.querySelectorAll('.stop, .cut-lazy').forEach((el) => io.observe(el));
+    };
+    const waiting = document.getElementById('intro') && !document.documentElement.matches('.intro-seen, .no-intro');
+    if (waiting) window.addEventListener('intro:torn', () => setTimeout(start, 350), { once: true }); else start();
   </script>
+  <style is:global>
+    /* Flickering film grain, 8 frames per second */
+    .grain {
+      position: fixed; inset: -50%; z-index: 900; pointer-events: none; opacity: .05;
+      background-image: var(--noise); background-size: 180px;
+      animation: grain .5s steps(1, end) infinite;
+    }
+    @keyframes grain {
+      0% { transform: translate(0, 0); } 25% { transform: translate(-7%, 4%); }
+      50% { transform: translate(5%, -6%); } 75% { transform: translate(-3%, -8%); }
+    }
+    @media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
+  </style>
 </body>
 </html>

@@ -1,0 +1,35 @@
+---
+// Blog post as a taped-up postcard.
+import { fmtDate } from '../lib';
+interface Props { post: any; i?: number; big?: boolean }
+const { post, i = 0, big = false } = Astro.props;
+const tilts = ['tilt-l', 'tilt-r2', 'tilt-l2', 'tilt-r'];
+---
+<a href={`/blog/${post.id}`} class:list={['postcard card-paper stop wiggle', tilts[i % 4], { big }]} style={`--d:${i * 0.1}s`}>
+  <span class:list={['tape', { denim: i % 2 }]}></span>
+  <span class="pc-img"><img src={post.data.cover ?? '/images/carlos-portrait.jpg'} alt="" loading="lazy" /></span>
+  <span class="pc-body">
+    <span class="pc-top"><span class="label">{fmtDate(post.data.date)}</span><span class="pc-stamp" aria-hidden="true">✦</span></span>
+    <span class="title pc-t">{post.data.title}</span>
+    {post.data.excerpt && <span class="pc-x">{post.data.excerpt}</span>}
+    <span class="label pc-more">Read on →</span>
+  </span>
+</a>
+<style>
+  .postcard { position: relative; display: grid; text-decoration: none; padding: 14px; color: var(--ink); }
+  .pc-img { aspect-ratio: 3/2; overflow: hidden; display: block; }
+  .pc-img img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.15) saturate(1.05); }
+  .pc-body { display: grid; gap: 8px; padding: 18px 8px 8px; }
+  .pc-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px dashed var(--line); padding-bottom: 10px; }
+  .pc-top .label { color: var(--red); font-size: .62rem; }
+  .pc-stamp { width: 30px; height: 36px; border: 1.5px dashed var(--red); display: grid; place-items: center; color: var(--red); font-size: .8rem; }
+  .pc-t { font-size: 1.5rem; margin: 0; line-height: 1.05; }
+  .pc-x { font-size: .95rem; color: var(--ink-soft); line-height: 1.5; }
+  .pc-more { color: var(--red); font-size: .62rem; margin-top: 6px; }
+  .postcard:hover .pc-t { color: var(--red); }
+  .big { grid-template-columns: 1.3fr 1fr; gap: 10px; align-items: center; }
+  .big .pc-img { aspect-ratio: 4/3; }
+  .big .pc-t { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
+  .big .pc-body { padding: 18px clamp(12px, 3vw, 32px); }
+  @media (max-width: 760px) { .big { grid-template-columns: 1fr; } }
+</style>

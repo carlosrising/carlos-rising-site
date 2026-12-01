@@ -1,0 +1,19 @@
+---
+// A torn-paper seam between two sections.
+// `from` = colour of the section above, `to` = colour of the section below.
+import { tornPath } from '../lib';
+interface Props { from: string; to: string; seed?: number; flip?: boolean }
+const { from, to, seed = 7, flip = false } = Astro.props;
+const fibre = tornPath(seed, 40, -3);
+const edge = tornPath(seed, 40, 0);
+---
+<div class="torn" style={`background:${from}`} aria-hidden="true">
+  <svg viewBox="0 0 1200 40" preserveAspectRatio="none" style={flip ? 'transform:scaleX(-1)' : ''}>
+    <path d={fibre} fill="#FFFBF4" opacity=".75" />
+    <path d={edge} fill={to} />
+  </svg>
+</div>
+<style>
+  .torn { position: relative; height: clamp(18px, 2.6vw, 34px); margin-bottom: -1px; z-index: 2; }
+  .torn svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: drop-shadow(0 -2px 2px rgba(42,37,34,.12)); }
+</style>

@@ -1,201 +1,251 @@
 ---
 import Base from '../layouts/Base.astro';
-import Stripes from '../components/Stripes.astro';
 import Logo from '../components/Logo.astro';
 import Social from '../components/Social.astro';
 import ShowList from '../components/ShowList.astro';
+import Torn from '../components/Torn.astro';
+import Chapter from '../components/Chapter.astro';
+import Cut from '../components/Cut.astro';
+import Marquee from '../components/Marquee.astro';
+import Sleeve from '../components/Sleeve.astro';
+import Postcard from '../components/Postcard.astro';
 import { getCollection } from 'astro:content';
 import { site, bio, releases, videos, spotifyEmbed } from '../site.config';
-import { upcomingShows, fmtDate } from '../lib';
+import { upcomingShows } from '../lib';
 
 const upcoming = upcomingShows();
 const next = upcoming[0];
+const latest = releases[0];
 const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
-const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric' });
 ---
-<Base>
-  <!-- HERO -->
+<Base intro end={posts.length ? 'var(--denim)' : 'var(--cream)'}>
+  <!-- ═════ HERO: a symmetrical title card ═════ -->
   <section class="hero">
-    <div class="wrap hero-in">
-      <div class="hero-copy">
-        <span class="eyebrow">{site.genre}</span>
-        <h1 class="hero-title">Carlos<br />Rising</h1>
-        <p class="lede">{site.tagline}</p>
-        <div class="btn-row">
-          <a class="btn" href="/music">Listen now</a>
-          <a class="btn ghost" href="/shows">See shows</a>
-        </div>
-        <Social class="hero-social" />
+    <div class="wrap">
+      <div class="hero-top">
+        <span class="label">No. 1</span>
+        <span class="label hero-k">A House Show Tour Picture</span>
+        <span class="label">{new Date().getFullYear()}</span>
       </div>
-      <div class="hero-art">
-        <img src="/images/carlos-wall.jpg" alt="Carlos Rising sitting against a red brick wall" fetchpriority="high" />
-        {next && (
-          <a class="announce" href="/shows">
-            <div>
-              <span class="announce-label">Next show</span>
-              <span class="title announce-title">{next.title}</span>
-              <span class="announce-meta">{nextDate}{next.time && ` · ${next.time}`}</span>
-            </div>
-            <Stripes />
-          </a>
-        )}
+      <h1 class="hero-title"><Cut text="Carlos Rising" seed={9} base=".1s" class="cut-lazy" /></h1>
+      <div class="rule"><i></i></div>
+
+      <div class="hero-row">
+        <a class="hcard stop tilt-l" style="--d:.5s" href="/shows">
+          <span class="label">Next Show</span>
+          {next ? (
+            <>
+              <span class="title hcard-t">{next.title}</span>
+              <span class="hcard-m">{nextDate}{next.time && <><br />{next.time}</>}</span>
+              <span class="hcard-m">{next.venue}</span>
+            </>
+          ) : <span class="title hcard-t">To be<br/>announced</span>}
+          <span class="stripes center"><span></span><span></span><span></span></span>
+        </a>
+
+        <div class="stamp stop" style="--d:.3s">
+          <img src="/images/carlos-wall.jpg" alt="Carlos Rising sitting against a red brick wall" fetchpriority="high" />
+          <span class="stamp-val">25¢</span>
+          <span class="postmark" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><defs><path id="pm" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
+              <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <text font-size="10.5" font-weight="700" letter-spacing="3" fill="currentColor"><textPath href="#pm">HOUSE SHOW TOUR · CARLOS RISING ·</textPath></text>
+              <text x="60" y="66" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor" font-family="Fraunces, serif">{new Date().getFullYear()}</text>
+            </svg>
+          </span>
+        </div>
+
+        <a class="hcard stop tilt-r" style="--d:.7s" href="/music">
+          <span class="label">Now Playing</span>
+          <span class="title hcard-t">{latest?.title ?? 'New music'}</span>
+          <span class="hcard-m">{latest && `The new ${latest.type.toLowerCase()}`}<br />out everywhere</span>
+          <span class="play" aria-hidden="true">▶</span>
+        </a>
+      </div>
+
+      <p class="lede center hero-tag stop" style="--d:.9s">{site.tagline}</p>
+      <div class="btn-row center stop" style="--d:1s">
+        <a class="btn" href="/music">Listen now</a>
+        <a class="btn paper" href="/shows">See the shows</a>
       </div>
     </div>
   </section>
 
-  <!-- LISTEN -->
-  <section class="section on-ink">
+  <Marquee items={['Now playing in living rooms', 'The House Show Tour', 'Bring your own chair', 'Book a show at your place', 'Admit one']} />
+
+  <!-- ═════ CHAPTER ONE: MUSIC ═════ -->
+  <section class="section bg-ink">
     <div class="wrap">
-      <div class="head-row">
-        <div><span class="eyebrow">01 · Listen</span><h2>New music</h2></div>
-        <a class="btn ghost" href="/music">All music</a>
+      <Chapter n={1} title="The Music" sub="Pull a record off the shelf." seed={21} />
+      <div class="sleeves">
+        {releases.map((r, i) => <Sleeve {...r} i={i} />)}
       </div>
-      <div class="listen">
+      <div class="player stop">
         {spotifyEmbed
-          ? <iframe class="spotify" src={`https://open.spotify.com/embed/${spotifyEmbed}?utm_source=generator&theme=0`} height="380" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Listen on Spotify"></iframe>
+          ? <iframe src={`https://open.spotify.com/embed/${spotifyEmbed}?utm_source=generator&theme=0`} height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Listen on Spotify"></iframe>
           : <div class="placeholder">Add your Spotify link in <code>src/site.config.ts</code> → <code>spotifyEmbed</code> and the player appears here.</div>}
-        <div class="rel-list">
-          {releases.map((r) => (
-            <a class="rel reveal" href={r.link}>
-              <img src={r.cover} alt="" loading="lazy" />
-              <div><span class="eyebrow">{r.type} · {r.year}</span><span class="title rel-title">{r.title}</span></div>
-            </a>
-          ))}
+      </div>
+    </div>
+  </section>
+  <Torn from="var(--ink)" to="var(--cream)" seed={3} />
+
+  <!-- ═════ CHAPTER TWO: ABOUT ═════ -->
+  <section class="section">
+    <div class="wrap">
+      <Chapter n={2} title="The Songwriter" seed={33} />
+      <div class="about">
+        <div class="portrait stop" style="--d:.1s">
+          <img src="/images/carlos-portrait.jpg" alt="Portrait of Carlos Rising" loading="lazy" />
+          <span class="boil badge"><Logo size="56px" color="var(--cream)" /></span>
+        </div>
+        <div class="index-card card-paper stop tilt-r2" style="--d:.25s">
+          <span class="tape"></span>
+          <span class="label ic-k">File under: {site.genre.split('·')[0].trim()}</span>
+          <p>{bio.short}</p>
+          <a class="link" href="/epk">Read the whole story →</a>
         </div>
       </div>
     </div>
   </section>
+  <Torn from="var(--cream)" to="var(--mustard)" seed={17} flip />
 
-  <!-- ABOUT -->
-  <section class="section">
-    <div class="wrap about">
-      <div class="about-pic reveal">
-        <img src="/images/carlos-portrait.jpg" alt="Portrait of Carlos Rising" loading="lazy" />
-        <Logo size="88px" color="var(--red)" class="about-badge" />
-      </div>
-      <div class="reveal">
-        <span class="eyebrow">02 · About</span>
-        <h2>Music for the<br />places people live.</h2>
-        <p class="lede">{bio.short}</p>
-        <a class="link" href="/epk">Read the full bio in the EPK →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- SHOWS -->
-  <section class="section on-deep">
+  <!-- ═════ CHAPTER THREE: SHOWS ═════ -->
+  <section class="section bg-mustard">
     <div class="wrap">
-      <div class="head-row">
-        <div><span class="eyebrow">03 · On the road</span><h2>Upcoming shows</h2></div>
-        <a class="btn ghost" href="/shows">All dates</a>
-      </div>
+      <Chapter n={3} title="On the Road" sub="Most of these are in living rooms. RSVP and the address comes to your inbox." seed={44} />
       {upcoming.length
-        ? <ShowList shows={upcoming.slice(0, 4)} />
-        : <div class="placeholder">No dates announced right now. <a class="link" href="/contact">Want to host a house show?</a></div>}
+        ? <ShowList shows={upcoming.slice(0, 3)} />
+        : <div class="placeholder">No dates announced right now.</div>}
+      <div class="btn-row center" style="margin-top:44px"><a class="btn paper" href="/shows">Every date</a></div>
     </div>
   </section>
+  <Torn from="var(--mustard)" to="var(--cream)" seed={29} />
 
-  <!-- VIDEO -->
   {videos.length > 0 && (
     <section class="section">
       <div class="wrap">
-        <span class="eyebrow">04 · Watch</span>
-        <h2>{videos[0].title}</h2>
-        <div class="video" style="margin-top:32px"><iframe src={`https://www.youtube-nocookie.com/embed/${videos[0].id}`} title={videos[0].title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        <Chapter kicker="An Intermission" title={videos[0].title} seed={51} />
+        <div class="tv stop"><div class="tv-in"><iframe src={`https://www.youtube-nocookie.com/embed/${videos[0].id}`} title={videos[0].title} loading="lazy" allowfullscreen></iframe></div></div>
       </div>
     </section>
   )}
 
-  <!-- HOST A SHOW + MERCH -->
+  <!-- ═════ CHAPTER FOUR: HOST + MERCH ═════ -->
   <section class="section">
-    <div class="wrap duo">
-      <div class="host on-red reveal">
-        <Logo size="64px" color="var(--cream)" />
-        <h2>Host a<br />house show.</h2>
-        <p>Living room, backyard, barn, bookstore. If you can fit twenty people, we can make it a show.</p>
-        <a class="btn cream" href="/contact?subject=Host a house show">Get in touch</a>
-      </div>
-      <div class="merch reveal">
-        <img src="/images/house-show-tee.jpg" alt="Cream House Show Tour ringer tee with sign-red print" loading="lazy" />
-        <div class="merch-cap">
-          <span class="eyebrow">Merch</span>
-          <span class="title">House Show Tour Tee</span>
-          <span class="muted">At the merch table every show.</span>
-        </div>
+    <div class="wrap">
+      <Chapter n={4} title="Your Place or Mine" seed={57} />
+      <div class="duo">
+        <a class="poster bg-red stop tilt-l2 wiggle" href="/contact?subject=Host a house show">
+          <span class="label">Wanted</span>
+          <span class="title poster-t">Living<br />Rooms</span>
+          <span class="rule"><i></i></span>
+          <span class="poster-p">Backyards, barns, porches & bookshops.<br />Must fit twenty friends. Snacks optional.</span>
+          <span class="boil"><Logo size="54px" color="var(--cream)" /></span>
+          <span class="btn paper">Host a show</span>
+        </a>
+        <figure class="polaroid stop tilt-r wiggle" style="--d:.15s">
+          <span class="tape denim"></span>
+          <img src="/images/house-show-tee.jpg" alt="Cream House Show Tour ringer tee with sign-red print" loading="lazy" />
+          <figcaption><span class="title">The Tour Tee</span><span class="label">At the merch table, every show</span></figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- BLOG -->
+  <!-- ═════ CHAPTER FIVE: BLOG ═════ -->
   {posts.length > 0 && (
-    <section class="section on-deep">
-      <div class="wrap">
-        <div class="head-row">
-          <div><span class="eyebrow">05 · Journal</span><h2>From the blog</h2></div>
-          <a class="btn ghost" href="/blog">All posts</a>
+    <>
+      <Torn from="var(--cream)" to="var(--denim)" seed={63} flip />
+      <section class="section bg-denim">
+        <div class="wrap">
+          <Chapter n={5} title="Dispatches" sub="Postcards from the road." seed={71} />
+          <div class="cards">{posts.map((p, i) => <Postcard post={p} i={i} />)}</div>
+          <div class="btn-row center" style="margin-top:52px"><a class="btn paper" href="/blog">Read the blog</a></div>
         </div>
-        <div class="grid c3">
-          {posts.map((p) => (
-            <a href={`/blog/${p.id}`} class="post-card reveal">
-              <div class="img"><img src={p.data.cover ?? '/images/carlos-portrait.jpg'} alt="" loading="lazy" /></div>
-              <time>{fmtDate(p.data.date)}</time>
-              <h3>{p.data.title}</h3>
-              {p.data.excerpt && <p>{p.data.excerpt}</p>}
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   )}
 </Base>
 
 <style>
-  .hero { padding: clamp(40px, 6vw, 80px) 0 clamp(64px, 9vw, 120px); overflow: hidden; }
-  .hero-in { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: center; }
-  .hero-title { font-size: clamp(4rem, 11vw, 9.5rem); line-height: .86; margin: 0 0 .25em; color: var(--ink); }
-  .hero-copy .lede { margin-bottom: 32px; }
-  .hero-copy :global(.hero-social) { margin-top: 36px; }
-  .hero-art { position: relative; padding-bottom: 48px; }
-  .hero-art > img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 42% 50%; border-radius: var(--radius); }
-  .announce {
-    position: absolute; left: -32px; right: 32px; bottom: 0; background: var(--cream); padding: 22px 26px;
-    display: flex; justify-content: space-between; align-items: center; gap: 20px; text-decoration: none;
-    box-shadow: 0 18px 40px -18px rgba(42,37,34,.35); border-radius: var(--radius); transition: transform .25s;
+  /* HERO */
+  .hero { padding: clamp(28px, 5vw, 56px) 0 clamp(64px, 8vw, 100px); text-align: center; }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; border-block: 2px solid var(--ink); padding: 10px 0 9px; margin-bottom: clamp(20px, 3vw, 36px); }
+  .hero-k { color: var(--red); }
+  .hero-title { font-size: clamp(3.6rem, 13.5vw, 11.5rem); line-height: .86; margin: 0 0 .15em; }
+  .hero-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: clamp(20px, 4vw, 56px); align-items: center; margin: clamp(28px, 4vw, 48px) 0; }
+  .hcard {
+    justify-self: center; width: min(100%, 250px); text-decoration: none; display: grid; justify-items: center; gap: 10px;
+    padding: 30px 22px 26px; background: var(--paper); border: 2px solid var(--ink); outline: 1.5px solid var(--ink); outline-offset: -8px;
+    box-shadow: 6px 6px 0 var(--ink);
   }
-  .announce:hover { transform: translateY(-4px); }
-  .announce > div { display: grid; }
-  .announce-label { font-size: .7rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--red); }
-  .announce-title { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.05; }
-  .announce-meta { font-size: .9rem; color: var(--ink-soft); }
-  .announce :global(.stripes) { width: 96px; flex: none; }
+  .hcard:hover { box-shadow: 3px 3px 0 var(--ink); }
+  .hcard .label { color: var(--red); }
+  .hcard-t { font-size: clamp(1.6rem, 2.6vw, 2.1rem); margin: 0; }
+  .hcard-m { font-size: .92rem; color: var(--ink-soft); line-height: 1.4; }
+  .hcard .stripes { width: 72px; margin-top: 6px; }
+  .play { width: 46px; height: 46px; border-radius: 50%; background: var(--red); color: var(--cream); display: grid; place-items: center; font-size: .95rem; padding-left: 3px; margin-top: 4px; }
+  .hcard:hover .play { animation: wiggle .3s steps(1, end) infinite; }
+  .stamp { justify-self: center; }
+  .postmark { position: absolute; left: -54px; bottom: 36px; width: 128px; color: var(--ink); opacity: .78; rotate: -16deg; mix-blend-mode: multiply; }
+  .postmark svg { width: 100%; height: auto; font-family: var(--font-body); }
+  .hero-tag { margin: 0 auto 28px; max-width: 34ch; }
 
-  .listen { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: start; }
-  .spotify { width: 100%; border: 0; border-radius: 12px; }
-  .rel-list { display: grid; gap: 16px; }
-  .rel { display: flex; gap: 18px; align-items: center; text-decoration: none; padding: 12px; border-radius: var(--radius); transition: background .2s; }
-  .rel:hover { background: #3A332F; }
-  .rel img { width: 92px; height: 92px; object-fit: cover; border-radius: 2px; }
-  .rel .eyebrow { margin-bottom: 4px; }
-  .rel-title { font-size: 1.6rem; display: block; }
+  /* MUSIC */
+  .sleeves { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(40px, 6vw, 96px); margin-bottom: 64px; }
+  .player { max-width: 760px; margin: 0 auto; }
+  .player iframe { width: 100%; border: 0; border-radius: 12px; }
 
-  .about { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
-  .about-pic { position: relative; max-width: 440px; justify-self: center; width: 100%; }
-  .about-pic img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
-  .about-pic :global(.about-badge) { position: absolute; right: 4%; bottom: 4%; background: var(--cream); padding: 16px; border-radius: 50%; box-sizing: content-box; }
-  .about .lede { max-width: 52ch; margin-bottom: 24px; }
+  /* ABOUT */
+  .about { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(28px, 5vw, 64px); align-items: center; max-width: 1000px; margin: 0 auto; }
+  .portrait { position: relative; justify-self: center; width: min(100%, 400px); }
+  .portrait img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 10px solid var(--paper); box-shadow: 0 0 0 2px var(--ink), 0 18px 30px -14px rgba(42,37,34,.5); }
+  .badge { position: absolute; right: 2%; bottom: 4%; background: var(--red); border: 3px solid var(--ink); border-radius: 50%; padding: 18px; display: grid; }
+  .index-card {
+    position: relative; padding: 44px clamp(24px, 4vw, 44px) 36px;
+    background-image: linear-gradient(transparent 0 46px, rgba(181,69,47,.5) 46px 48px, transparent 48px), repeating-linear-gradient(transparent 0 31px, rgba(138,179,209,.55) 31px 32px), var(--noise);
+    background-position: 0 0, 0 16px, 0 0;
+  }
+  .index-card p { font-size: 1.12rem; line-height: 32px; margin: 18px 0 20px; }
+  .ic-k { color: var(--red); }
 
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 36px); }
-  .host { padding: clamp(32px, 5vw, 64px); border-radius: var(--radius); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-  .host h2 { margin-top: 24px; } .host p { max-width: 38ch; margin-bottom: 28px; opacity: .92; }
-  .merch { background: #E6DED2; border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
-  .merch img { width: 100%; flex: 1; object-fit: cover; min-height: 280px; }
-  .merch-cap { padding: 20px 28px 26px; display: grid; gap: 2px; }
-  .merch-cap .eyebrow { margin-bottom: 4px; } .merch-cap .title { font-size: 1.6rem; }
+  /* VIDEO */
+  .tv { max-width: 880px; margin: 0 auto; padding: 22px; background: var(--ink); border-radius: 28px; box-shadow: 8px 8px 0 var(--red); }
+  .tv-in { position: relative; aspect-ratio: 16/9; border-radius: 18px; overflow: hidden; }
+  .tv iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* HOST + MERCH */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; max-width: 980px; margin: 0 auto; }
+  .poster {
+    text-decoration: none; display: grid; justify-items: center; text-align: center; gap: 16px;
+    padding: clamp(36px, 5vw, 56px) 28px; border: 2px solid var(--ink); outline: 2px solid var(--cream); outline-offset: -14px;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+  .poster .label { color: var(--mustard); font-size: .9rem; }
+  .poster-t { font-size: clamp(3rem, 7vw, 5rem); line-height: .88; margin: 0; }
+  .poster-p { max-width: 30ch; opacity: .92; }
+  .polaroid { position: relative; margin: 0; background: var(--paper); padding: 16px 16px 22px; box-shadow: 0 18px 30px -14px rgba(42,37,34,.5); }
+  .polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .polaroid figcaption { display: grid; justify-items: center; gap: 6px; padding-top: 16px; text-align: center; }
+  .polaroid .title { font-size: 1.7rem; margin: 0; }
+  .polaroid .label { color: var(--ink-soft); font-size: .6rem; }
+
+  /* BLOG */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(28px, 4vw, 48px); }
 
   @media (max-width: 900px) {
-    .hero-in, .listen, .about, .duo { grid-template-columns: 1fr; }
-    .hero-art { max-width: 520px; }
-    .announce { left: 16px; right: 16px; padding: 18px 20px; }
-    .announce :global(.stripes) { width: 64px; }
+    .hero-row { grid-template-columns: 1fr 1fr; }
+    .stamp { grid-column: 1 / -1; grid-row: 1; }
+    .about, .duo { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .hero-top .label:first-child, .hero-top .label:last-child { display: none; }
+    .hero-top { justify-content: center; }
+    .hero-row { gap: 18px; }
+    .hcard { padding: 22px 12px 20px; box-shadow: 4px 4px 0 var(--ink); }
+    .hcard-t { font-size: 1.3rem; }
+    .postmark { left: -18px; width: 96px; bottom: 20px; }
   }
 </style>

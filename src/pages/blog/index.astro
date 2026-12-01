@@ -1,48 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Stripes from '../../components/Stripes.astro';
+import PageHero from '../../components/PageHero.astro';
+import Torn from '../../components/Torn.astro';
+import Postcard from '../../components/Postcard.astro';
 import { getCollection } from 'astro:content';
-import { fmtDate } from '../../lib';
 const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const [lead, ...rest] = posts;
 ---
-<Base title="Blog" description="News, stories from the road, and notes on new songs.">
-  <section class="page-hero"><div class="wrap">
-    <span class="eyebrow">Journal</span>
-    <h1>Blog</h1>
-    <p class="lede">Stories from the road, notes on new songs, and what's coming next.</p>
-    <Stripes />
-  </div></section>
-  <section class="section"><div class="wrap">
-    {posts.length === 0 && <div class="placeholder">No posts yet.</div>}
-    {lead && (
-      <a href={`/blog/${lead.id}`} class="lead reveal">
-        <div class="lead-img"><img src={lead.data.cover ?? '/images/carlos-wall.jpg'} alt="" /></div>
-        <div class="lead-body">
-          <time class="eyebrow">{fmtDate(lead.data.date)}</time>
-          <h2>{lead.data.title}</h2>
-          {lead.data.excerpt && <p class="lede">{lead.data.excerpt}</p>}
-          <span class="link">Read the post →</span>
-        </div>
-      </a>
-    )}
-    {rest.length > 0 && <div class="grid c3" style="margin-top:72px">
-      {rest.map((p) => (
-        <a href={`/blog/${p.id}`} class="post-card reveal">
-          <div class="img"><img src={p.data.cover ?? '/images/carlos-portrait.jpg'} alt="" loading="lazy" /></div>
-          <time>{fmtDate(p.data.date)}</time>
-          <h3>{p.data.title}</h3>
-          {p.data.excerpt && <p>{p.data.excerpt}</p>}
-        </a>
-      ))}
-    </div>}
-  </div></section>
+<Base title="Blog" description="News, stories from the road, and notes on new songs." end="var(--denim)">
+  <PageHero no="Vol. 1" kicker="Dispatches" title="The Blog" sub="Postcards from the road, notes on new songs, and what's coming next." seed={7} />
+  <Torn from="var(--cream)" to="var(--denim)" seed={10} />
+  <section class="section bg-denim">
+    <div class="wrap">
+      {posts.length === 0 && <div class="placeholder">No posts yet.</div>}
+      {lead && <div class="lead"><Postcard post={lead} big /></div>}
+      {rest.length > 0 && <div class="cards">{rest.map((p, i) => <Postcard post={p} i={i + 1} />)}</div>}
+    </div>
+  </section>
 </Base>
 <style>
-  .lead { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; text-decoration: none; }
-  .lead-img { aspect-ratio: 4/3; overflow: hidden; border-radius: var(--radius); }
-  .lead-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
-  .lead:hover .lead-img img { transform: scale(1.03); }
-  .lead:hover h2 { color: var(--red); }
-  @media (max-width: 760px) { .lead { grid-template-columns: 1fr; } }
+  .lead { max-width: 980px; margin: 0 auto; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(32px, 4vw, 52px); margin-top: clamp(56px, 7vw, 88px); }
 </style>

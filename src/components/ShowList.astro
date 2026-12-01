@@ -1,20 +1,82 @@
 ---
+// Shows as ticket stubs. Hover the stub and it starts to tear off.
 interface Show { date: string; time?: string; title: string; venue: string; city: string; tickets?: string; note?: string }
 interface Props { shows: Show[]; past?: boolean }
 const { shows, past = false } = Astro.props;
+const colors = ['var(--red)', 'var(--mustard)', 'var(--denim)'];
 const fmt = (d: string) => { const dt = new Date(d + 'T12:00:00'); return { m: dt.toLocaleString('en-US', { month: 'short' }), d: dt.getDate(), wd: dt.toLocaleString('en-US', { weekday: 'long' }), y: dt.getFullYear() }; };
 ---
-<ul class="shows">
-  {shows.map((s) => { const f = fmt(s.date); return (
-    <li class:list={['show', { past }]}>
-      <div class="show-date"><span class="m">{f.m} {past && f.y}</span><span class="d">{f.d}</span></div>
-      <div>
-        <div class="show-title">{s.title} · {s.venue}</div>
-        <div class="show-meta">{f.wd}{s.time && ` · ${s.time}`} · {s.city}{s.note && ` · ${s.note}`}</div>
+<ul class="tickets">
+  {shows.map((s, i) => { const f = fmt(s.date); const c = colors[i % 3]; return (
+    <li class:list={['ticket stop', i % 2 ? 'tilt-r2' : 'tilt-l2', { past }]} style={`--c:${c};--d:${i * 0.08}s`}>
+      <div class="t-main">
+        <div class="t-date"><span class="label">{f.m}</span><span class="title">{f.d}</span><span class="label t-y">{f.y}</span></div>
+        <div class="t-info">
+          <span class="label t-no">Admit One · No. {String(1000 + i * 37 + f.d).padStart(5, '0')}</span>
+          <span class="title t-title">{s.title}</span>
+          <span class="t-meta">{s.venue} · {s.city}</span>
+          <span class="t-meta">{f.wd}{s.time && ` · ${s.time}`}{s.note && ` · ${s.note}`}</span>
+        </div>
+        {past && <span class="t-stamp">Played!</span>}
       </div>
-      {!past && (s.tickets
-        ? <a class="btn" href={s.tickets} target="_blank" rel="noopener">Tickets</a>
-        : <a class="btn ghost" href={`/contact?subject=RSVP: ${s.title} ${s.date}`}>RSVP</a>)}
+      <div class="t-stub">
+        <span class="t-admit">Admit One</span>
+        {!past && (s.tickets
+          ? <a class="btn paper" href={s.tickets} target="_blank" rel="noopener">Tickets</a>
+          : <a class="btn paper" href={`/contact?subject=RSVP: ${s.title} ${s.date}`}>RSVP</a>)}
+      </div>
     </li>
   ); })}
 </ul>
+<style>
+  .tickets { list-style: none; padding: 0; margin: 0 auto; display: grid; gap: 26px; max-width: 900px; }
+  .ticket {
+    --stub: 190px;
+    display: grid; grid-template-columns: 1fr var(--stub); color: var(--ink);
+    filter: drop-shadow(0 10px 14px rgba(42,37,34,.22));
+  }
+  .t-main, .t-stub { background-image: var(--noise); background-size: 220px; background-blend-mode: multiply; }
+  .t-main {
+    position: relative; display: grid; grid-template-columns: 96px 1fr; gap: 26px; align-items: center;
+    background-color: var(--paper); padding: 24px 28px;
+    border: 2px solid var(--ink); border-right: 0;
+    -webkit-mask: radial-gradient(circle 12px at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 12px at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+            mask: radial-gradient(circle 12px at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 12px at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+  .t-main::after { content: ''; position: absolute; inset: 7px 7px 7px 7px; border: 1.5px solid var(--ink); opacity: .35; pointer-events: none; border-right: 0; }
+  .t-date { display: grid; justify-items: center; text-align: center; border-right: 2px dashed var(--line); padding-right: 22px; }
+  .t-date .label { color: var(--red); }
+  .t-date .title { font-size: 3.2rem; line-height: .95; margin: 4px 0; }
+  .t-y { color: var(--ink-soft) !important; font-size: .6rem; }
+  .t-info { display: grid; gap: 3px; }
+  .t-no { color: var(--ink-soft); font-size: .6rem; margin-bottom: 4px; }
+  .t-title { font-size: clamp(1.4rem, 2.6vw, 1.9rem); margin: 0; }
+  .t-meta { font-size: .93rem; color: var(--ink-soft); }
+  .t-stub {
+    position: relative; background-color: var(--c); border: 2px solid var(--ink); border-left: 2.5px dashed var(--ink);
+    display: grid; place-items: center; align-content: center; gap: 14px; padding: 18px;
+    transform-origin: 0 100%; transition: transform .3s steps(3, end);
+    -webkit-mask: radial-gradient(circle 12px at 0 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 12px at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+            mask: radial-gradient(circle 12px at 0 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 12px at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+  .ticket:not(.past):hover .t-stub { transform: rotate(5deg) translate(8px, 3px); }
+  .t-admit { font: 900 1.35rem/1 var(--font-title); text-align: center; color: var(--ink); }
+  .t-stub .btn { padding: .9em 1.3em .85em; font-size: .74rem; }
+  .past { opacity: .78; }
+  .past .t-stub { background-color: var(--cream-deep); }
+  .t-stamp {
+    position: absolute; right: 26px; top: 50%; translate: 0 -50%; rotate: -12deg;
+    font: 900 1.6rem/1 var(--font-title); color: var(--red); border: 3px solid var(--red); padding: 8px 14px 6px;
+    opacity: .85; mix-blend-mode: multiply; letter-spacing: .02em;
+  }
+  @media (max-width: 640px) {
+    .ticket { --stub: 104px; }
+    .t-main { grid-template-columns: 1fr; gap: 10px; padding: 20px; }
+    .t-date { grid-auto-flow: column; justify-content: start; gap: 10px; align-items: baseline; border: 0; padding: 0; }
+    .t-date .title { font-size: 2rem; }
+    .t-admit { font-size: 1rem; writing-mode: vertical-rl; rotate: 180deg; }
+    .t-stub { padding: 12px 8px; }
+    .t-stub .btn { padding: .8em .7em; font-size: .66rem; letter-spacing: .1em; }
+    .t-stamp { font-size: 1.1rem; right: 10px; }
+  }
+</style>

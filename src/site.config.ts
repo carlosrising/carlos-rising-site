@@ -18,6 +18,11 @@ export const site = {
   genre: 'Folk · Americana · Singer-songwriter', // REPLACE
 };
 
+// Design switches
+export const design = {
+  showIntro: true, // the "tear here" title card on the homepage (shows once per visit)
+};
+
 export const nav = [
   { label: 'Music', href: '/music' },
   { label: 'Shows', href: '/shows' },
