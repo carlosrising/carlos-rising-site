@@ -330,7 +330,7 @@ const clip = (seed: number) => {
   .articles { max-width: 860px; margin: clamp(56px, 7vw, 88px) auto 0; text-align: center; }
   .art-k { color: var(--red); margin-bottom: 22px; }
   .articles ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; text-align: left; }
-  .article { display: grid; grid-template-columns: 170px 1fr auto; gap: 18px; align-items: center; text-decoration: none; padding: 16px 20px; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); transition: box-shadow .25s var(--soft), translate .25s var(--spring); }
+  .article { display: grid; grid-template-columns: 170px 1fr auto; gap: 18px; align-items: center; text-decoration: none; padding: 16px 20px; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); transition: box-shadow .18s steps(3, end), translate .18s steps(3, end); }
   .article:hover { box-shadow: 1px 1px 0 var(--ink); translate: 3px 3px; }
   .art-o { color: var(--red); font-size: .6rem; line-height: 1.5; }
   .art-t { font: 900 1.08rem/1.25 var(--font-title); }

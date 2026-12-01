@@ -195,7 +195,7 @@ const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
     display: flex; align-items: center; justify-content: space-between; gap: 14px; text-decoration: none;
     padding: 17px 18px 16px 20px; min-height: 64px; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
     background-color: var(--paper); color: var(--ink); background-image: var(--noise); background-size: 220px; background-blend-mode: multiply;
-    transition: box-shadow .25s var(--soft), translate .25s var(--spring);
+    transition: box-shadow .18s steps(3, end), translate .18s steps(3, end);
   }
   .lnk:hover { box-shadow: 1px 1px 0 var(--ink); translate: 3px 3px; }
   .lnk:active { box-shadow: 0 0 0 var(--ink); translate: 4px 4px; }
@@ -205,7 +205,7 @@ const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
   .lnk-txt { display: grid; gap: 3px; min-width: 0; }
   .lnk-l { font: 900 1.18rem/1.15 var(--font-title); letter-spacing: -.01em; }
   .lnk-s { font-size: .8rem; opacity: .78; }
-  .lnk-arr { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; font-weight: 700; transition: transform .4s var(--spring); }
+  .lnk-arr { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; font-weight: 700; transition: transform .2s steps(3, end); }
   .lnk:hover .lnk-arr { transform: translateX(4px) rotate(-10deg); }
 
   /* POSTCARD + TEE */

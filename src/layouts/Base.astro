@@ -56,6 +56,8 @@ const ogImage = new URL(image, site.url);
 
   <script>
     // Stop-motion entrances: elements get placed when they scroll into view.
+    // Pictures inside blog posts land and cut in like the rest of the paper
+    document.querySelectorAll('.prose img').forEach((img, i) => { img.classList.add('stop', i % 2 ? 'tilt-r2' : 'tilt-l2'); });
     const start = () => {
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }

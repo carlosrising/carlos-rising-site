@@ -121,7 +121,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
   padding: 1.1em 1.6em 1.05em; text-decoration: none; cursor: pointer;
   background: var(--red); color: var(--cream); border: 2px solid var(--ink);
   box-shadow: 4px 4px 0 var(--sh);
-  transition: transform .25s var(--spring), box-shadow .25s var(--soft);
+  transition: transform .18s steps(3, end), box-shadow .18s steps(3, end);
 }
 .btn:hover { transform: translate(2px, 2px) rotate(-.6deg); box-shadow: 2px 2px 0 var(--sh); }
 .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--sh); }
@@ -145,7 +145,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .social.center { justify-content: center; }
 .social a {
   display: grid; place-items: center; width: 44px; height: 44px;
-  border: 2px solid currentColor; border-radius: 50%; transition: transform .4s var(--spring), background .2s;
+  border: 2px solid currentColor; border-radius: 50%; transition: transform .2s steps(3, end), background .2s;
 }
 .social a:hover { transform: rotate(-12deg) scale(1.08); background: var(--mustard); color: var(--ink); border-color: var(--ink); }
 
@@ -243,14 +243,19 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .tilt-l { --r: -2deg; } .tilt-r { --r: 2deg; } .tilt-l2 { --r: -1deg; } .tilt-r2 { --r: 1.2deg; }
 :is(.tilt-l, .tilt-r, .tilt-l2, .tilt-r2):not(.stop) { transform: rotate(var(--r)); }
 
-/* Cut in: photos inside a placed card appear in a few choppy strips with a torn edge,
-   like they're being cut out of paper (stepped on purpose, ~9fps) */
-.stop.in img { animation: cutin .55s steps(5, jump-end) both; animation-delay: calc(var(--d, 0s) + .2s); }
-.stop.done img { animation: none; }
-@keyframes cutin {
-  0%   { clip-path: polygon(0 0, 100% 0, 100% -4%, 88% 0%, 74% -5%, 61% -1%, 47% -6%, 33% -2%, 19% -5%, 8% -1%, 0 -4%); }
-  100% { clip-path: polygon(0 0, 100% 0, 100% 104%, 88% 108%, 74% 103%, 61% 107%, 47% 102%, 33% 106%, 19% 103%, 8% 107%, 0 104%); }
+/* Cut in: every paper piece and picture (the songwriter-portrait effect) lands with the hand
+   jitter, then appears in five choppy strips with a torn edge, like it's being cut out of paper.
+   The clip box is wider than the piece so tape, shadows and tilts aren't trimmed.
+   Buttons and button-like links (.lnk, .book, .article) and embeds skip the cut. */
+.stop.in:not(.done, .lnk, .book, .article, .player, .tv, .btn-row) {
+  animation: placed 1s var(--soft) forwards, hand 1s steps(1, end) forwards, cutin .55s steps(5, jump-end) both;
+  animation-delay: var(--d, 0s), var(--d, 0s), calc(var(--d, 0s) + .2s);
 }
+@keyframes cutin {
+  0%   { clip-path: polygon(-12% -25%, 112% -25%, 112% -21%, 88% -17%, 74% -22%, 61% -18%, 47% -23%, 33% -19%, 19% -22%, 8% -18%, -12% -21%); }
+  100% { clip-path: polygon(-12% -25%, 112% -25%, 112% 121%, 88% 125%, 74% 120%, 61% 124%, 47% 119%, 33% 123%, 19% 120%, 8% 124%, -12% 121%); }
+}
+.stop.done { clip-path: none; }
 
 /* Hover: a gentle smooth sway (path) with a tiny frame-by-frame shiver (hand) */
 .wiggle:hover { animation: wiggle 1.4s ease-in-out infinite, shiver .5s steps(1, end) infinite; }
@@ -273,6 +278,6 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .boil, .wiggle:hover { animation: none !important; }
-  .stop img { clip-path: none !important; animation: none !important; }
+  .stop { clip-path: none !important; }
   .stop { opacity: 1 !important; animation: none !important; }
 }
