@@ -28,7 +28,7 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
 </div>
 
 <style>
-  .hdr { position: sticky; top: 0; z-index: 50; background-color: var(--cream); background-image: var(--noise); background-size: 220px; background-blend-mode: multiply; }
+  .hdr { position: sticky; top: 0; z-index: 1000; background-color: var(--cream); background-image: var(--noise); background-size: 220px; background-blend-mode: multiply; }
   .hdr-in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 78px; }
   .brand { display: grid; justify-items: center; gap: 2px; text-decoration: none; }
   .brand-name { font: 700 .66rem/1 var(--font-body); letter-spacing: .32em; text-transform: uppercase; }
@@ -41,7 +41,7 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
   .menu-btn { display: none; background: var(--paper); cursor: pointer; justify-self: end; grid-column: 3; grid-row: 1; }
 
   .curtain[hidden] { display: none; }
-  .curtain { position: fixed; inset: 0; z-index: 49; padding: 120px var(--gutter) 40px; display: grid; align-content: start; justify-items: center; gap: 32px; }
+  .curtain { position: fixed; inset: 0; z-index: 990; padding: 120px var(--gutter) 40px; display: grid; align-content: start; justify-items: center; gap: 32px; }
   .curtain:not([hidden]) { animation: drop-curtain .6s var(--soft); }
   @keyframes drop-curtain { from { transform: translateY(-100%); } }
   .c-nav { display: grid; justify-items: center; gap: 6px; }

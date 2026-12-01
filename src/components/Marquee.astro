@@ -10,15 +10,15 @@ const run = [...items, ...items, ...items, ...items];
   </div>
 </div>
 <style>
-  .marquee { overflow: hidden; border-block: 2px solid var(--ink); padding: 14px 0 12px; position: relative; z-index: 3; }
+  .marquee { overflow: hidden; border-block: 2px solid var(--ink); padding: 14px 0 12px; position: relative; z-index: 950; isolation: isolate; contain: paint; }
   .m-red { background: var(--red); color: var(--cream); }
   .m-ink { background: var(--ink); color: var(--cream); border-color: var(--cream); }
   .m-mustard { background: var(--mustard); color: var(--ink); }
-  .m-track { display: flex; width: max-content; animation: crawl 48s linear infinite; }
+  .m-track { display: flex; width: max-content; animation: crawl 48s linear infinite; will-change: transform; backface-visibility: hidden; transform: translate3d(0, 0, 0); }
   .m-run { display: flex; align-items: center; gap: 28px; padding-right: 28px; }
-  .m-run span { font: 900 clamp(1.3rem, 2.4vw, 1.9rem)/1 var(--font-title); letter-spacing: -.01em; white-space: nowrap; }
+  .m-run span { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font: 900 clamp(1.3rem, 2.4vw, 1.9rem)/1 var(--font-title); letter-spacing: -.01em; white-space: nowrap; }
   .m-run i { font-style: normal; color: var(--mustard); font-size: 1rem; }
   .m-mustard .m-run i { color: var(--red); }
-  @keyframes crawl { to { transform: translateX(-50%); } }
+  @keyframes crawl { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
   @media (prefers-reduced-motion: reduce) { .m-track { animation: none; } }
 </style>
