@@ -22,7 +22,8 @@ const labels = ['var(--red)', 'var(--mustard)', 'var(--denim)'];
     box-shadow: 0 6px 14px rgba(0,0,0,.5);
   }
   .disc-lbl { width: 34%; aspect-ratio: 1; display: grid; place-items: center; }
-  .sleeve:hover .disc, .sleeve:focus-visible .disc { transform: translateX(42%) rotate(120deg); }
+  .sleeve:hover .disc, .sleeve:focus-visible .disc { transform: translateX(42%) rotate(120deg); animation: disc-hand .5s steps(1, end) infinite .8s; }
+  @keyframes disc-hand { 0% { translate: 1px 0; } 25% { translate: -1px 1px; } 50% { translate: 1px -1px; } 75% { translate: 0 1px; } }
   .cap { display: grid; justify-items: center; gap: 6px; padding-top: 20px; text-align: center; }
   .cap .label { color: var(--mustard); }
   .cap .title { font-size: 1.7rem; margin: 0; }

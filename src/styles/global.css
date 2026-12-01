@@ -208,26 +208,61 @@ p { margin: 0 0 1em; text-wrap: pretty; }
   66%  { filter: url(#boil-3); }
 }
 
-/* Stop-motion entrance: placed by hand, frame by frame */
+/* ── Stop motion, smoothly ──
+   Two layers run together:
+   1. the PATH: a smooth spring on `transform` (where the piece travels and how it settles)
+   2. the HAND: a frame-by-frame jitter on `rotate` + `translate` at ~12fps (steps), like an animator
+      nudging paper between shots. It's strongest while moving and fades out as the piece lands. */
 .stop { opacity: 0; }
-.stop.in { animation: placed 1s var(--soft) forwards; animation-delay: var(--d, 0s); }
+.stop.in {
+  animation: placed 1s var(--soft) forwards, hand 1s steps(1, end) forwards;
+  animation-delay: var(--d, 0s), var(--d, 0s);
+}
 @keyframes placed {
-  0%   { opacity: 0; transform: translate(0, 40px) rotate(calc(var(--r, 0deg) - 6deg)) scale(.92); }
-  35%  { opacity: 1; }
-  55%  { transform: translate(0, -5px) rotate(calc(var(--r, 0deg) + 1.6deg)) scale(1.015); }
+  0%   { opacity: 0; transform: translate(0, 46px) rotate(calc(var(--r, 0deg) - 7deg)) scale(.9); }
+  12%  { opacity: 1; }
+  55%  { transform: translate(0, -6px) rotate(calc(var(--r, 0deg) + 1.8deg)) scale(1.02); }
   78%  { transform: translate(0, 1px) rotate(calc(var(--r, 0deg) - .5deg)) scale(1); }
   100% { opacity: 1; transform: rotate(var(--r, 0deg)); }
+}
+@keyframes hand {
+  0%   { rotate: 2.4deg;  translate: 3px -2px; }
+  8%   { rotate: -2deg;   translate: -3px 1px; }
+  16%  { rotate: 1.6deg;  translate: 2px 2px; }
+  24%  { rotate: -1.4deg; translate: -2px -1px; }
+  32%  { rotate: 1.1deg;  translate: 2px 0; }
+  40%  { rotate: -.9deg;  translate: -1px 1px; }
+  48%  { rotate: .7deg;   translate: 1px -1px; }
+  56%  { rotate: -.5deg;  translate: 0 1px; }
+  64%  { rotate: .35deg;  translate: 1px 0; }
+  72%  { rotate: -.2deg;  translate: 0 0; }
+  80%, 100% { rotate: 0deg; translate: 0 0; }
 }
 /* once placed, hand control back so hovers don't replay the entrance */
 .stop.done { animation: none; opacity: 1; transform: rotate(var(--r, 0deg)); }
 .tilt-l { --r: -2deg; } .tilt-r { --r: 2deg; } .tilt-l2 { --r: -1deg; } .tilt-r2 { --r: 1.2deg; }
 :is(.tilt-l, .tilt-r, .tilt-l2, .tilt-r2):not(.stop) { transform: rotate(var(--r)); }
 
-/* Jitter on hover (stop-motion wiggle) */
-.wiggle:hover { animation: wiggle 1.4s ease-in-out infinite; }
+/* Cut in: photos inside a placed card appear in a few choppy strips with a torn edge,
+   like they're being cut out of paper (stepped on purpose, ~9fps) */
+.stop.in img { animation: cutin .55s steps(5, jump-end) both; animation-delay: calc(var(--d, 0s) + .2s); }
+.stop.done img { animation: none; }
+@keyframes cutin {
+  0%   { clip-path: polygon(0 0, 100% 0, 100% -4%, 88% 0%, 74% -5%, 61% -1%, 47% -6%, 33% -2%, 19% -5%, 8% -1%, 0 -4%); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 104%, 88% 108%, 74% 103%, 61% 107%, 47% 102%, 33% 106%, 19% 103%, 8% 107%, 0 104%); }
+}
+
+/* Hover: a gentle smooth sway (path) with a tiny frame-by-frame shiver (hand) */
+.wiggle:hover { animation: wiggle 1.4s ease-in-out infinite, shiver .5s steps(1, end) infinite; }
 @keyframes wiggle {
   0%, 100% { transform: rotate(var(--r, 0deg)) translateY(-3px); }
   50% { transform: rotate(calc(var(--r, 0deg) + 1.4deg)) translateY(-6px); }
+}
+@keyframes shiver {
+  0%   { rotate: .5deg;  translate: 1px 0; }
+  25%  { rotate: -.4deg; translate: -1px 1px; }
+  50%  { rotate: .3deg;  translate: 0 -1px; }
+  75%  { rotate: -.5deg; translate: 1px 1px; }
 }
 
 /* Titles (.cut) are intentionally static. */
@@ -238,5 +273,6 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .boil, .wiggle:hover { animation: none !important; }
+  .stop img { clip-path: none !important; animation: none !important; }
   .stop { opacity: 1 !important; animation: none !important; }
 }
