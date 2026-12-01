@@ -21,8 +21,8 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
 
 <div id="curtain" class="curtain bg-red" hidden>
   <nav class="c-nav">
-    <a href="/" class="stop" style="--d:.05s">Home</a>
-    {nav.map((n, i) => <a href={n.href} class="stop" style={`--d:${(i + 2) * 0.06}s;--r:${i % 2 ? 1.5 : -1.5}deg`}>{n.label}</a>)}
+    <a href="/">Home</a>
+    {nav.map((n) => <a href={n.href}>{n.label}</a>)}
   </nav>
   <div class="boil c-logo"><Logo size="56px" color="var(--cream)" /></div>
 </div>
@@ -63,6 +63,5 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
     b.setAttribute('aria-expanded', String(open));
     b.textContent = open ? 'Close' : 'Menu';
     document.body.style.overflow = open ? 'hidden' : '';
-    if (open) c.querySelectorAll('.stop').forEach((a) => { a.classList.remove('in', 'done'); void (a as HTMLElement).offsetWidth; a.classList.add('in'); });
   });
 </script>

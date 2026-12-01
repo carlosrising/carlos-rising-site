@@ -230,18 +230,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
   50% { transform: rotate(calc(var(--r, 0deg) + 1.4deg)) translateY(-6px); }
 }
 
-/* Cut-paper letters dropping in */
-.cut .w { display: inline-block; white-space: nowrap; }
-.cut .ch { display: inline-block; opacity: 0; animation: drop .85s var(--soft) forwards; animation-delay: calc(var(--i) * 55ms + var(--base, .2s)); }
-.cut-lazy .ch { animation-play-state: paused; }
-.cut-lazy.in .ch { animation-play-state: running; }
-@keyframes drop {
-  0%   { opacity: 0; transform: translateY(-70%) rotate(calc(var(--cr) * -5)); }
-  30%  { opacity: 1; }
-  50%  { transform: translateY(7%) rotate(calc(var(--cr) * 1.8)); }
-  72%  { transform: translateY(-3%) rotate(calc(var(--cr) * .6)); }
-  100% { opacity: 1; transform: rotate(var(--cr)); }
-}
+/* Titles (.cut) are intentionally static. */
 
 :focus-visible { outline: 3px solid var(--mustard); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -249,5 +238,5 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .boil, .wiggle:hover { animation: none !important; }
-  .stop, .cut .ch { opacity: 1 !important; animation: none !important; }
+  .stop { opacity: 1 !important; animation: none !important; }
 }

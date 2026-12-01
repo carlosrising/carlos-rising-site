@@ -1,19 +1,7 @@
 ---
-// Splits text into letters that drop in like cut paper, each resting at a slight angle.
-import { rng } from '../lib';
+// Title text. Kept static on purpose: names and titles on a plain background never animate.
 interface Props { text: string; seed?: number; base?: string; class?: string }
-const { text, seed = 3, base = '.2s', class: cls = '' } = Astro.props;
-const r = rng(seed);
-let i = 0;
-const lines = text.split('\n').map((line) => line.split(' ').map((w) => [...w].map((c) => ({ c, i: i++, cr: ((r() - .5) * 5).toFixed(2) }))));
+const { text, class: cls = '' } = Astro.props;
+const lines = text.split('\n');
 ---
-<span class:list={['cut', cls]} aria-label={text.replace(/\n/g, ' ')} role="text" style={`--base:${base}`}>
-  {lines.map((words, li) => (
-    <>
-      {li > 0 && <br />}
-      {words.map((w, wi) => (
-        <>{wi > 0 && ' '}<span class="w" aria-hidden="true">{w.map((l) => <span class="ch" style={`--i:${l.i};--cr:${l.cr}deg`}>{l.c}</span>)}</span></>
-      ))}
-    </>
-  ))}
-</span>
+<span class:list={['cut', cls]}>{lines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</span>
