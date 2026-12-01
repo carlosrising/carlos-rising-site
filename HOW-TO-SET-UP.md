@@ -23,6 +23,14 @@ Almost everything lives in **one file: `src/site.config.ts`**. Every line marked
 
 **Photos:** put new photos in `public/images/` and press photos in `public/press/`.
 
+## 1b. Your link-in-bio page: carlosrising.com/links
+
+Put **carlosrising.com/links** in your Instagram, TikTok and YouTube bios. It's built for phones and loads fast.
+
+- **Buttons:** edit `links.buttons` in `src/site.config.ts`. Add, remove or reorder them, and pick a color for each (`red` for the featured one, `mustard`, `denim` or `paper`).
+- **Updates itself:** the next show (with an RSVP or tickets button), your latest release, newest blog post and the tour tee are pulled in automatically from the rest of the site. Switch any of them off with the `show…` settings.
+- It has no menu or intro, just your links, so nobody gets lost.
+
 ## 2. Move your blog posts over from Squarespace
 
 Each post is a text file in `src/content/blog/`. The file name becomes the URL (`my-post.md` becomes `/blog/my-post`).

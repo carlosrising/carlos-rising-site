@@ -4,8 +4,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Intro from '../components/Intro.astro';
 import { site, design } from '../site.config';
-interface Props { title?: string; description?: string; image?: string; intro?: boolean; end?: string }
-const { title, description = site.description, image = '/images/carlos-wall.jpg', intro = false, end } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; intro?: boolean; end?: string; bare?: boolean }
+const { title, description = site.description, image = '/images/carlos-wall.jpg', intro = false, end, bare = false } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, site.url);
 const ogImage = new URL(image, site.url);
@@ -47,9 +47,9 @@ const ogImage = new URL(image, site.url);
   </svg>
 
   {intro && design.showIntro && <Intro />}
-  <Header />
+  {!bare && <Header />}
   <main id="main"><slot /></main>
-  <Footer from={end} />
+  {!bare && <Footer from={end} />}
   <div class="grain" aria-hidden="true"></div>
 
   <script>

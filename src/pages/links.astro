@@ -1,0 +1,223 @@
+---
+// Link-in-bio page: carlosrising.com/links
+// Everything here is edited in src/site.config.ts → `links`
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Social from '../components/Social.astro';
+import Cut from '../components/Cut.astro';
+import Torn from '../components/Torn.astro';
+import { getCollection } from 'astro:content';
+import { site, links, releases, socials } from '../site.config';
+import { upcomingShows, fmtDate } from '../lib';
+
+const next = links.showNextShow ? upcomingShows()[0] : undefined;
+const release = links.showLatestRelease ? releases[0] : undefined;
+const post = links.showLatestPost
+  ? (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0]
+  : undefined;
+const nd = next && new Date(next.date + 'T12:00:00');
+const listen = [['Spotify', socials.spotify], ['Apple Music', socials.appleMusic], ['Bandcamp', socials.bandcamp]].filter(([, u]) => u);
+const ext = (u: string) => /^https?:/.test(u);
+const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
+---
+<Base title="Links" description={`${site.name}: music, shows, and everything else in one place.`} bare>
+  <div class="lb">
+    <!-- top strip -->
+    <div class="lb-top">
+      <div class="stripes wide thin"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- profile -->
+    <header class="prof">
+      <div class="pic stop" style="--d:.05s">
+        <img src="/images/carlos-portrait.jpg" alt="Carlos Rising" width="200" height="200" />
+        <span class="boil pic-badge"><Logo size="30px" color="var(--cream)" /></span>
+      </div>
+      <span class="label prof-k">A House Show Tour Picture</span>
+      <h1 class="prof-t"><Cut text="Carlos Rising" seed={9} base=".15s" class="cut-lazy" /></h1>
+      <div class="rule"><i></i></div>
+      <p class="prof-n">{links.note}</p>
+      <Social class="center" />
+    </header>
+
+    <main class="stack">
+      <!-- next show ticket -->
+      {next && nd && (
+        <a class="tix stop" style="--d:.15s" href={next.tickets || `/contact?subject=RSVP: ${next.title} ${next.date}`} target={next.tickets && ext(next.tickets) ? '_blank' : undefined} rel="noopener">
+          <span class="tix-main">
+            <span class="tix-date"><span class="label">{nd.toLocaleString('en-US', { month: 'short' })}</span><span class="title">{nd.getDate()}</span></span>
+            <span class="tix-info">
+              <span class="label tix-k">Next show · Admit one</span>
+              <span class="title tix-t">{next.title}</span>
+              <span class="tix-m">{nd.toLocaleString('en-US', { weekday: 'short' })}{next.time && ` · ${next.time}`} · {next.venue}</span>
+            </span>
+          </span>
+          <span class="tix-stub"><span>{next.tickets ? 'Tickets' : 'RSVP'}</span></span>
+        </a>
+      )}
+
+      <!-- now playing -->
+      {release && (
+        <section class="np stop" style="--d:.22s">
+          <a class="np-cover" href={release.link}>
+            <span class="np-disc" aria-hidden="true"></span>
+            <img src={release.cover} alt={`${release.title} cover`} width="96" height="96" />
+          </a>
+          <div class="np-info">
+            <span class="label np-k">Now playing</span>
+            <span class="title np-t">{release.title}</span>
+            <span class="np-m">{release.type} · {release.year}</span>
+            {listen.length > 0
+              ? <span class="np-btns">{listen.map(([n, u]) => <a href={u} target="_blank" rel="noopener">{n}</a>)}</span>
+              : <span class="np-btns"><a href={release.link}>Listen</a></span>}
+          </div>
+        </section>
+      )}
+
+      <!-- the buttons -->
+      <nav class="btns" aria-label="Links">
+        {links.buttons.map((b, i) => (
+          <a class:list={['lnk stop', `s-${b.style}`]} href={b.url} target={ext(b.url) ? '_blank' : undefined} rel={ext(b.url) ? 'noopener' : undefined}
+             style={`--d:${.3 + i * .06}s;--r:${tilts[i % tilts.length]}`}>
+            <span class="lnk-txt"><span class="lnk-l">{b.label}</span>{b.sub && <span class="lnk-s">{b.sub}</span>}</span>
+            <span class="lnk-arr" aria-hidden="true">{ext(b.url) ? '↗' : '→'}</span>
+          </a>
+        ))}
+      </nav>
+
+      <!-- postcard + tee -->
+      {(post || links.showMerch) && (
+        <div class="duo">
+          {post && (
+            <a class="mini card-paper stop" style="--d:.2s;--r:-1.5deg" href={`/blog/${post.id}`}>
+              <span class="tape"></span>
+              <img src={post.data.cover ?? '/images/carlos-wall.jpg'} alt="" loading="lazy" />
+              <span class="label mini-k">Latest dispatch</span>
+              <span class="title mini-t">{post.data.title}</span>
+              <span class="mini-d">{fmtDate(post.data.date)}</span>
+            </a>
+          )}
+          {links.showMerch && (
+            <a class="mini card-paper stop" style="--d:.28s;--r:1.5deg" href="/shows">
+              <span class="tape denim"></span>
+              <img src="/images/house-show-tee.jpg" alt="House Show Tour tee" loading="lazy" />
+              <span class="label mini-k">Merch</span>
+              <span class="title mini-t">The Tour Tee</span>
+              <span class="mini-d">At every show</span>
+            </a>
+          )}
+        </div>
+      )}
+
+      <!-- booking -->
+      <a class="book stop" href={`mailto:${site.bookingEmail}`}>
+        <span class="label">Booking & press</span>
+        <span class="title">{site.bookingEmail}</span>
+      </a>
+    </main>
+
+    <Torn from="var(--cream)" to="var(--ink)" seed={91} />
+    <footer class="lb-foot bg-ink">
+      <span class="boil"><Logo size="40px" color="var(--cream)" /></span>
+      <a class="title lb-site" href="/">carlosrising.com</a>
+      <span class="label">{site.handle}</span>
+    </footer>
+  </div>
+</Base>
+
+<style>
+  .lb { min-height: 100dvh; display: flex; flex-direction: column; }
+  .lb-top { position: sticky; top: 0; z-index: 10; }
+
+  /* PROFILE */
+  .prof { display: grid; justify-items: center; text-align: center; padding: 36px 20px 8px; max-width: 520px; margin: 0 auto; width: 100%; }
+  .pic { position: relative; width: 132px; margin-bottom: 18px; }
+  .pic img { width: 132px; height: 132px; object-fit: cover; border-radius: 50%; border: 6px solid var(--paper); box-shadow: 0 0 0 2px var(--ink), 0 12px 20px -10px rgba(42,37,34,.55); }
+  .pic-badge { position: absolute; right: -6px; bottom: 2px; background: var(--red); border: 2.5px solid var(--ink); border-radius: 50%; padding: 9px; display: grid; }
+  .prof-k { color: var(--red); font-size: .6rem; margin-bottom: 10px; }
+  .prof-t { font-size: clamp(2.7rem, 13vw, 3.6rem); line-height: .9; margin: 0 0 .25em; }
+  .prof-n { margin: 14px 0 18px; color: var(--ink-soft); max-width: 32ch; line-height: 1.5; }
+
+  .stack { width: 100%; max-width: 520px; margin: 0 auto; padding: 22px 18px 48px; display: grid; gap: 18px; flex: 1; }
+
+  /* TICKET */
+  .tix { display: grid; grid-template-columns: 1fr 76px; text-decoration: none; color: var(--ink); filter: drop-shadow(0 8px 10px rgba(42,37,34,.2)); }
+  .tix-main {
+    display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center; padding: 14px 16px;
+    background-color: var(--paper); background-image: var(--noise); background-size: 220px; background-blend-mode: multiply;
+    border: 2px solid var(--ink); border-right: 0;
+    -webkit-mask: radial-gradient(circle 9px at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+            mask: radial-gradient(circle 9px at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+  .tix-date { display: grid; justify-items: center; border-right: 2px dashed var(--line); padding-right: 12px; }
+  .tix-date .label { color: var(--red); font-size: .6rem; }
+  .tix-date .title { font-size: 2rem; margin: 0; line-height: 1; }
+  .tix-info { display: grid; gap: 2px; min-width: 0; }
+  .tix-k { font-size: .55rem; color: var(--ink-soft); }
+  .tix-t { font-size: 1.3rem; margin: 0; }
+  .tix-m { font-size: .82rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tix-stub {
+    display: grid; place-items: center; background: var(--red); color: var(--cream); border: 2px solid var(--ink); border-left: 2.5px dashed var(--ink);
+    transform-origin: 0 100%; transition: transform .55s var(--spring);
+    -webkit-mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+            mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+  .tix-stub span { font: 700 .7rem/1 var(--font-body); letter-spacing: .2em; text-transform: uppercase; writing-mode: vertical-rl; rotate: 180deg; }
+  .tix:hover .tix-stub, .tix:active .tix-stub { transform: rotate(6deg) translate(6px, 2px); }
+
+  /* NOW PLAYING */
+  .np { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; padding: 14px; background: var(--ink); color: var(--cream); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--mustard); }
+  .np-cover { position: relative; display: block; width: 96px; height: 96px; }
+  .np-cover img { position: relative; z-index: 1; width: 96px; height: 96px; object-fit: cover; border: 4px solid var(--paper); }
+  .np-disc { position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle, var(--red) 0 17%, #1b1715 18% 20%, transparent 21%), repeating-radial-gradient(circle, #1b1715 0 2px, #3a332f 2px 3px); transform: translateX(22%); transition: transform .8s var(--spring); }
+  .np:hover .np-disc { transform: translateX(46%) rotate(120deg); }
+  .np-info { display: grid; gap: 2px; min-width: 0; }
+  .np-k { color: var(--mustard); font-size: .58rem; }
+  .np-t { font-size: 1.45rem; margin: 2px 0 0; }
+  .np-m { font-size: .8rem; opacity: .75; }
+  .np-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .np-btns a { font: 700 .62rem/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; padding: 8px 10px 7px; border: 1.5px solid var(--cream); transition: background .2s, color .2s; }
+  .np-btns a:hover { background: var(--mustard); color: var(--ink); border-color: var(--mustard); }
+
+  /* LINK BUTTONS */
+  .btns { display: grid; gap: 14px; margin-top: 4px; }
+  .lnk {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; text-decoration: none;
+    padding: 17px 18px 16px 20px; min-height: 64px; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+    background-color: var(--paper); color: var(--ink); background-image: var(--noise); background-size: 220px; background-blend-mode: multiply;
+    transition: box-shadow .25s var(--soft), translate .25s var(--spring);
+  }
+  .lnk:hover { box-shadow: 1px 1px 0 var(--ink); translate: 3px 3px; }
+  .lnk:active { box-shadow: 0 0 0 var(--ink); translate: 4px 4px; }
+  .s-red { background-color: var(--red); color: var(--cream); }
+  .s-mustard { background-color: var(--mustard); }
+  .s-denim { background-color: var(--denim); }
+  .lnk-txt { display: grid; gap: 3px; min-width: 0; }
+  .lnk-l { font: 900 1.18rem/1.15 var(--font-title); letter-spacing: -.01em; }
+  .lnk-s { font-size: .8rem; opacity: .78; }
+  .lnk-arr { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; font-weight: 700; transition: transform .4s var(--spring); }
+  .lnk:hover .lnk-arr { transform: translateX(4px) rotate(-10deg); }
+
+  /* POSTCARD + TEE */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
+  .mini { position: relative; display: grid; gap: 4px; padding: 9px 9px 12px; text-decoration: none; color: var(--ink); }
+  .mini img { width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 6px; }
+  .mini-k { color: var(--red); font-size: .52rem; }
+  .mini-t { font-size: 1.02rem; margin: 0; line-height: 1.1; }
+  .mini-d { font-size: .72rem; color: var(--ink-soft); }
+  .mini .tape { width: 62px; height: 20px; top: -9px; }
+
+  /* BOOKING */
+  .book { display: grid; justify-items: center; gap: 6px; text-align: center; text-decoration: none; padding: 18px 14px; margin-top: 8px; border: 2px dashed var(--ink); }
+  .book .label { color: var(--red); font-size: .58rem; }
+  .book .title { font-size: clamp(1.05rem, 5vw, 1.35rem); margin: 0; word-break: break-word; }
+  .book:hover { background: var(--paper); }
+
+  .lb-foot { display: grid; justify-items: center; gap: 8px; padding: 26px 20px 34px; text-align: center; }
+  .lb-site { font-size: 1.3rem; text-decoration: none; margin: 4px 0 0; }
+  .lb-foot .label { color: var(--mustard); font-size: .58rem; }
+
+  @media (min-width: 700px) {
+    .prof { padding-top: 56px; }
+  }
+</style>

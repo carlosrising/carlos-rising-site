@@ -23,6 +23,31 @@ export const design = {
   showIntro: true, // the "tear here" title card on the homepage (shows once per visit)
 };
 
+// ─────────────────────────────────────────────────────────────
+//  LINK IN BIO  →  carlosrising.com/links
+//  Put this URL in your Instagram / TikTok bio. Edit the list below
+//  any time: add, remove or reorder links. `style` sets the colour:
+//  'red' (featured), 'mustard', 'denim' or 'paper'.
+// ─────────────────────────────────────────────────────────────
+export const links = {
+  headline: 'Hey, I’m Carlos.', // REPLACE if you like
+  note: 'Songs for living rooms. Here’s everything in one place.', // REPLACE
+  // Turn the automatic sections on/off (they pull from the rest of this file)
+  showNextShow: true, // first upcoming date from `shows`
+  showLatestRelease: true, // first item in `releases`
+  showLatestPost: true, // newest blog post
+  showMerch: true,
+  buttons: [
+    // REPLACE urls — these show as big tappable buttons, in this order
+    { label: 'Listen to “House Show”', sub: 'Out now everywhere', url: '/music', style: 'red' },
+    { label: 'Host a house show', sub: 'Bring the tour to your living room', url: '/contact?subject=Host a house show', style: 'mustard' },
+    { label: 'Upcoming shows & RSVP', sub: 'Most are in living rooms', url: '/shows', style: 'denim' },
+    { label: 'Watch on YouTube', sub: 'Live sessions & videos', url: 'https://youtube.com/@carlosrising', style: 'paper' },
+    { label: 'Read the blog', sub: 'Dispatches from the road', url: '/blog', style: 'paper' },
+    { label: 'Press kit (EPK)', sub: 'Bio, photos, booking', url: '/epk', style: 'paper' },
+  ],
+};
+
 export const nav = [
   { label: 'Music', href: '/music' },
   { label: 'Shows', href: '/shows' },
