@@ -1,29 +1,56 @@
 ---
 // Shows as ticket stubs. Hover the stub and it starts to tear off.
-interface Show { date: string; time?: string; title: string; venue: string; city: string; tickets?: string; note?: string }
+// Tickets → the ticket link. No tickets → RSVP right here (Mailbox), or a note to the contact page without Mailbox.
+import type { Show } from '../shows';
+import { mailbox } from '../shows';
 interface Props { shows: Show[]; past?: boolean }
 const { shows, past = false } = Astro.props;
 const colors = ['var(--red)', 'var(--mustard)', 'var(--denim)'];
-const fmt = (d: string) => { const dt = new Date(d + 'T12:00:00'); return { m: dt.toLocaleString('en-US', { month: 'short' }), d: dt.getDate(), wd: dt.toLocaleString('en-US', { weekday: 'long' }), y: dt.getFullYear() }; };
+const fmt = (d: string) => { const dt = new Date(d + 'T12:00:00'); return { m: dt.toLocaleString('en-US', { month: 'short' }), d: dt.getDate(), y: dt.getFullYear(), long: dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) }; };
+const mapUrl = (a: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}`;
+const icons = {
+  instagram: 'M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 3.6a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zM12 16a4 4 0 110-8 4 4 0 010 8zm6.4-11.8a1.4 1.4 0 100 2.9 1.4 1.4 0 000-2.9z',
+  facebook: 'M24 12a12 12 0 10-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0024 12z',
+  website: 'M12 0a12 12 0 100 24 12 12 0 000-24zm7.9 7h-3.4a17 17 0 00-1.5-4.6A9.6 9.6 0 0119.9 7zM12 2.4c.9 1.3 1.7 2.9 2.1 4.6H9.9c.4-1.7 1.2-3.3 2.1-4.6zM2.6 14a9.8 9.8 0 010-4h3.9a20 20 0 000 4H2.6zm.9 2.4h3.4c.4 1.7.9 3.2 1.6 4.6a9.6 9.6 0 01-5-4.6zM6.9 7H3.5a9.6 9.6 0 015-4.6C7.9 3.8 7.3 5.3 6.9 7zM12 21.6c-.9-1.3-1.7-2.9-2.1-4.6h4.2c-.4 1.7-1.2 3.3-2.1 4.6zm2.5-7H9.5a17.6 17.6 0 010-4h5a17.6 17.6 0 010 4zm.4 6.4c.7-1.4 1.2-2.9 1.6-4.6h3.4a9.6 9.6 0 01-5 4.6zm2-7a20 20 0 000-4h3.9a9.8 9.8 0 010 4h-3.9z',
+};
 ---
 <ul class="tickets">
-  {shows.map((s, i) => { const f = fmt(s.date); const c = colors[i % 3]; return (
+  {shows.map((s, i) => { const f = fmt(s.date); const c = colors[i % 3]; const socials = (['instagram', 'facebook', 'website'] as const).filter((k) => s.links[k]); return (
     <li class:list={['ticket stop', i % 2 ? 'tilt-r2' : 'tilt-l2', { past }]} style={`--c:${c};--d:${i * 0.08}s`}>
       <div class="t-main">
         <div class="t-date"><span class="label">{f.m}</span><span class="title">{f.d}</span><span class="label t-y">{f.y}</span></div>
         <div class="t-info">
-          <span class="label t-no">Admit One · No. {String(1000 + i * 37 + f.d).padStart(5, '0')}</span>
+          <span class="label t-no">Admit One · No. {String(1000 + i * 37 + f.d).padStart(5, '0')}{!past && s.free && <span class="t-free">Free</span>}</span>
           <span class="title t-title">{s.title}</span>
-          <span class="t-meta">{s.venue} · {s.city}</span>
-          <span class="t-meta">{f.wd}{s.time && ` · ${s.time}`}{s.note && ` · ${s.note}`}</span>
+          <span class="t-meta t-when">{s.weekday}{s.time && ` · ${s.time}`}</span>
+          <span class="t-meta">
+            {s.venue}{s.venue && (s.address || s.city) && ' · '}
+            {s.address
+              ? <a class="t-addr" href={mapUrl(s.address)} target="_blank" rel="noopener">{s.address}</a>
+              : s.city}
+          </span>
+          {!past && s.addressAfterRsvp && <span class="t-meta t-home">House show: the address comes by email when you RSVP</span>}
+          {s.lineup.length > 0 && <span class="t-meta t-lineup">{s.lineup.join(' · ')}</span>}
+          {s.note && <span class="t-meta">{s.note}</span>}
+          {socials.length > 0 && (
+            <span class="t-soc">
+              {socials.map((k) => (
+                <a href={s.links[k]} target="_blank" rel="noopener" aria-label={`${s.venue} on ${k === 'website' ? 'the web' : k}`} title={`${s.venue}: ${k}`}>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d={icons[k]} /></svg>
+                </a>
+              ))}
+            </span>
+          )}
         </div>
         {past && <span class="t-stamp">Played!</span>}
       </div>
       <div class="t-stub">
-        <span class="t-admit">Admit One</span>
+        <span class="t-admit">{s.free ? 'Free' : 'Admit One'}</span>
         {!past && (s.tickets
           ? <a class="btn paper" href={s.tickets} target="_blank" rel="noopener">Tickets</a>
-          : <a class="btn paper" href={`/contact?subject=RSVP: ${s.title} ${s.date}`}>RSVP</a>)}
+          : s.rsvp && mailbox
+            ? <button type="button" class="btn paper" data-rsvp={s.id} data-title={s.title} data-when={`${f.long}${s.time ? ` · ${s.time}` : ''}`} data-where={[s.venue, s.city].filter(Boolean).join(' · ')} data-home={s.addressAfterRsvp ? '1' : ''}>RSVP</button>
+            : <a class="btn paper" href={`/contact?subject=RSVP: ${s.title} ${s.date}`}>RSVP</a>)}
       </div>
     </li>
   ); })}
@@ -52,6 +79,15 @@ const fmt = (d: string) => { const dt = new Date(d + 'T12:00:00'); return { m: d
   .t-no { color: var(--ink-soft); font-size: .6rem; margin-bottom: 4px; }
   .t-title { font-size: clamp(1.4rem, 2.6vw, 1.9rem); margin: 0; }
   .t-meta { font-size: .93rem; color: var(--ink-soft); }
+  .t-when { color: var(--ink); font-weight: 600; }
+  .t-addr { color: inherit; text-decoration-color: var(--mustard); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .t-addr:hover { color: var(--red); }
+  .t-home { font-style: italic; font-size: .85rem; }
+  .t-lineup { font-size: .85rem; }
+  .t-free { margin-left: 10px; padding: 3px 6px 2px; background: var(--red); color: var(--cream); letter-spacing: .2em; }
+  .t-soc { display: flex; gap: 6px; margin-top: 6px; }
+  .t-soc a { width: 30px; height: 30px; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; color: var(--ink); transition: transform .35s var(--spring), background .2s; }
+  .t-soc a:hover { transform: rotate(-10deg) scale(1.08); background: var(--mustard); }
   .t-stub {
     position: relative; background-color: var(--c); border: 2px solid var(--ink); border-left: 2.5px dashed var(--ink);
     display: grid; place-items: center; align-content: center; gap: 14px; padding: 18px;

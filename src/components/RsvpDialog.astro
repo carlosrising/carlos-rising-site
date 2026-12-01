@@ -1,0 +1,134 @@
+---
+// RSVP form for free / no-ticket shows. Opens from any button with data-rsvp="<event id>".
+// Sends name + email to Mailbox: it saves the RSVP, adds them to the mailing list, and emails a confirmation
+// (with the address, for house shows).
+import { mailbox } from '../shows';
+import Logo from './Logo.astro';
+---
+{mailbox && (
+  <dialog id="rsvp" class="rsvp" data-endpoint={mailbox.rsvp} aria-labelledby="rsvp-title">
+    <form class="rsvp-card" method="dialog" novalidate>
+      <button type="submit" value="close" class="rsvp-x" aria-label="Close" formnovalidate>×</button>
+      <div class="rsvp-top"><span class="boil"><Logo size="34px" color="var(--red)" /></span><span class="label">Admit One · RSVP</span></div>
+      <h2 class="title rsvp-t" id="rsvp-title"></h2>
+      <p class="rsvp-when"></p>
+      <p class="rsvp-where"></p>
+
+      <div class="rsvp-fields">
+        <label class="field"><span>Your name</span><input name="name" autocomplete="name" required maxlength="120" /></label>
+        <label class="field"><span>Your email</span><input name="email" type="email" autocomplete="email" required maxlength="200" /></label>
+        <label class="hp" aria-hidden="true">Company <input name="company" tabindex="-1" autocomplete="off" /></label>
+        <p class="rsvp-home" hidden>It’s a house show, so we’ll email you the address.</p>
+        <button type="button" class="btn rsvp-go">Count me in</button>
+        <p class="rsvp-fine">You’ll also get emails about upcoming shows. Unsubscribe anytime.</p>
+        <p class="rsvp-err" role="alert" hidden></p>
+      </div>
+
+      <div class="rsvp-done" hidden>
+        <p class="title rsvp-yay">You’re on the list!</p>
+        <p class="rsvp-done-msg"></p>
+        <span class="rsvp-stamp" aria-hidden="true">See you there</span>
+        <button type="submit" value="close" class="btn paper" formnovalidate>Done</button>
+      </div>
+    </form>
+  </dialog>
+)}
+
+<style>
+  .rsvp { border: 0; padding: 0 10px 10px 0; background: transparent; max-width: min(470px, calc(100vw - 24px)); width: 100%;
+    max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+  @media (max-width: 520px) {
+    .rsvp-card { padding: 24px 18px 20px; }
+    .rsvp-t { font-size: 1.7rem; }
+    .rsvp-where { margin-bottom: 12px; }
+    .rsvp :global(.field) { margin-bottom: 12px; }
+    .rsvp :global(.field input) { padding: 11px 13px; }
+  }
+  .rsvp::backdrop { background: rgba(42, 37, 34, .55); }
+  .rsvp[open] { animation: rsvp-in .5s var(--spring); }
+  @keyframes rsvp-in { from { opacity: 0; transform: translateY(30px) rotate(-3deg) scale(.96); } }
+  .rsvp-card {
+    position: relative; margin: 0; color: var(--ink); padding: 30px clamp(20px, 5vw, 34px) 26px;
+    background-color: var(--paper); background-image: var(--noise); background-size: 220px; background-blend-mode: multiply;
+    border: 2px solid var(--ink); outline: 1.5px solid var(--ink); outline-offset: -9px; box-shadow: 8px 8px 0 var(--red);
+  }
+  .rsvp-x { position: absolute; top: 12px; right: 14px; background: none; border: 0; font-size: 1.8rem; line-height: 1; cursor: pointer; color: var(--ink); padding: 4px 8px; }
+  .rsvp-top { display: flex; align-items: center; gap: 10px; border-bottom: 2px dashed var(--line); padding-bottom: 12px; margin-bottom: 16px; }
+  .rsvp-top .label { color: var(--red); }
+  .rsvp-t { font-size: clamp(1.8rem, 6vw, 2.3rem); margin: 0 0 6px; padding-right: 24px; }
+  .rsvp-when { margin: 0; font-weight: 600; }
+  .rsvp-where { margin: 0 0 18px; color: var(--ink-soft); }
+  .rsvp-home { margin: -4px 0 14px; font-size: .9rem; font-style: italic; color: var(--ink-soft); }
+  .rsvp-go { width: 100%; margin-top: 4px; }
+  .rsvp-go[disabled] { opacity: .6; cursor: wait; }
+  .rsvp-fine { font-size: .78rem; color: var(--ink-soft); margin: 12px 0 0; text-align: center; }
+  .rsvp-err { color: var(--red); font-weight: 600; margin: 10px 0 0; text-align: center; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .rsvp-done { text-align: center; position: relative; padding-top: 4px; }
+  .rsvp-yay { font-size: 2rem; margin: 0 0 8px; }
+  .rsvp-done-msg { color: var(--ink-soft); margin: 0 0 22px; }
+  .rsvp-stamp {
+    display: inline-block; margin: 0 0 22px; rotate: -8deg; font: 900 1.3rem/1 var(--font-title); color: var(--red);
+    border: 3px double var(--red); padding: 8px 14px 6px; text-transform: uppercase; mix-blend-mode: multiply;
+    animation: stamp .45s var(--spring) both .15s;
+  }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.8); } }
+  @media (prefers-reduced-motion: reduce) { .rsvp[open], .rsvp-stamp { animation: none; } }
+</style>
+
+<script>
+  const dlg = document.getElementById('rsvp') as HTMLDialogElement | null;
+  if (dlg) {
+    const $ = <T extends Element>(sel: string) => dlg.querySelector(sel) as T;
+    const form = $<HTMLFormElement>('form');
+    const fields = $<HTMLElement>('.rsvp-fields'), done = $<HTMLElement>('.rsvp-done'), err = $<HTMLElement>('.rsvp-err');
+    const go = $<HTMLButtonElement>('.rsvp-go');
+    let eventId = '', home = false;
+
+    document.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-rsvp]');
+      if (!b) return;
+      e.preventDefault();
+      eventId = b.dataset.rsvp || ''; home = b.dataset.home === '1';
+      $('.rsvp-t').textContent = b.dataset.title || 'RSVP';
+      $('.rsvp-when').textContent = b.dataset.when || '';
+      $('.rsvp-where').textContent = b.dataset.where || '';
+      $<HTMLElement>('.rsvp-home').hidden = !home;
+      fields.hidden = false; done.hidden = true; err.hidden = true; go.disabled = false; go.textContent = 'Count me in';
+      // Remember the visitor's name and email (on this device only) so a second RSVP is one tap.
+      try {
+        const saved = JSON.parse(localStorage.getItem('cr-rsvp-me') || '{}');
+        if (saved.name) (form.elements.namedItem('name') as HTMLInputElement).value = saved.name;
+        if (saved.email) (form.elements.namedItem('email') as HTMLInputElement).value = saved.email;
+      } catch {}
+      dlg.showModal();
+      (form.elements.namedItem('name') as HTMLInputElement).focus();
+    });
+
+    const send = async () => {
+      const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim();
+      const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
+      const company = (form.elements.namedItem('company') as HTMLInputElement).value;
+      err.hidden = true;
+      if (!name) { err.textContent = 'Please add your name.'; err.hidden = false; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please check your email address.'; err.hidden = false; return; }
+      go.disabled = true; go.textContent = 'Saving your spot…';
+      try {
+        const r = await fetch(dlg.dataset.endpoint!, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event_id: Number(eventId), name, email, company }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+        try { localStorage.setItem('cr-rsvp-me', JSON.stringify({ name, email })); } catch {}
+        $('.rsvp-done-msg').textContent = home
+          ? `Check your inbox, ${name.split(' ')[0]}: the address is on its way.`
+          : `Thanks, ${name.split(' ')[0]}. A confirmation is on its way to your inbox.`;
+        fields.hidden = true; done.hidden = false;
+      } catch (e: any) {
+        err.textContent = e.message || 'Couldn’t reach the server. Please try again.'; err.hidden = false;
+        go.disabled = false; go.textContent = 'Count me in';
+      }
+    };
+    go.addEventListener('click', send);
+    form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); send(); } });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // tap outside to close
+  }
+</script>

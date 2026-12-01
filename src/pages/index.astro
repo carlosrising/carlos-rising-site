@@ -11,9 +11,9 @@ import Sleeve from '../components/Sleeve.astro';
 import Postcard from '../components/Postcard.astro';
 import { getCollection } from 'astro:content';
 import { site, bio, releases, videos, spotifyEmbed } from '../site.config';
-import { upcomingShows } from '../lib';
+import { getUpcoming } from '../shows';
 
-const upcoming = upcomingShows();
+const upcoming = await getUpcoming();
 const next = upcoming[0];
 const latest = releases[0];
 const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
@@ -38,7 +38,7 @@ const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('e
             <>
               <span class="title hcard-t">{next.title}</span>
               <span class="hcard-m">{nextDate}{next.time && <><br />{next.time}</>}</span>
-              <span class="hcard-m">{next.venue}</span>
+              <span class="hcard-m">{[next.venue, next.city].filter(Boolean).join(' · ')}{next.free && <><br /><b class="hcard-free">Free</b></>}</span>
             </>
           ) : <><span class="title hcard-t">To be<br/>announced</span><span class="hcard-m">Want one at<br />your place?</span></>}
           <span class="stripes center"><span></span><span></span><span></span></span>
@@ -186,6 +186,7 @@ const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('e
   .hcard-t { font-size: clamp(1.6rem, 2.6vw, 2.1rem); margin: 0; }
   .hcard-m { font-size: .92rem; color: var(--ink-soft); line-height: 1.4; }
   .hcard .stripes { width: 72px; margin-top: 6px; }
+  .hcard-free { color: var(--red); letter-spacing: .2em; text-transform: uppercase; font-size: .72rem; }
   .play { width: 46px; height: 46px; border-radius: 50%; background: var(--red); color: var(--cream); display: grid; place-items: center; font-size: .95rem; padding-left: 3px; margin-top: 4px; }
   .hcard { transition: box-shadow .3s var(--soft), transform .3s var(--spring); }
   .hcard:hover .play { transform: scale(1.12) rotate(-8deg); }

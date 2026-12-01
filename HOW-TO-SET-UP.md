@@ -31,6 +31,25 @@ Put **carlosrising.com/links** in your Instagram, TikTok and YouTube bios. It's 
 - **Updates itself:** the next show (with an RSVP or tickets button), your latest release, newest blog post and the tour tee are pulled in automatically from the rest of the site. Switch any of them off with the `show…` settings.
 - It has no menu or intro, just your links, so nobody gets lost.
 
+## 1c. Shows update themselves (Mailbox + House Band)
+
+Upcoming shows come from **Mailbox**, which also brings in your **House Band** gigs. Make or edit a gig in either app and the website updates about two minutes later.
+
+1. In Mailbox: **Settings → Website → Connect my website**. Enter `https://carlosrising.com` and click **Save**.
+2. In Netlify: **Project configuration → Environment variables → Add a variable**. Add the two lines Mailbox shows you: `MAILBOX_URL` and `MAILBOX_KEY`.
+3. In Netlify: **Project configuration → Build & deploy → Build hooks → Add build hook** (name it "Mailbox"). Copy its address into Mailbox's **Build hook** box and click **Save**.
+4. Click **Update site now** in Mailbox once to check it works.
+
+In each gig (House Band) or event (Mailbox), the **On your website** box sets:
+- **Ticket link**: shows a Tickets button. Leave it blank and people **RSVP** on your site instead.
+- **Free show**: adds a "Free" tag.
+- **It's someone's home**: shows only the city. The address is emailed to people after they RSVP.
+- **Private**: keeps it off the website (weddings, corporate gigs).
+
+Everyone who RSVPs is saved on the event (Mailbox shows their names), joins your **Website** mailing list, and gets a confirmation email.
+
+The venue's Instagram, Facebook and website (which Mailbox finds for you) show as little icons on each show.
+
 ## 2. Move your blog posts over from Squarespace
 
 Each post is a text file in `src/content/blog/`. The file name becomes the URL (`my-post.md` becomes `/blog/my-post`).

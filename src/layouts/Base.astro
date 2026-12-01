@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Intro from '../components/Intro.astro';
+import RsvpDialog from '../components/RsvpDialog.astro';
 import { site, design } from '../site.config';
 interface Props { title?: string; description?: string; image?: string; intro?: boolean; end?: string; bare?: boolean }
 const { title, description = site.description, image = '/images/carlos-wall.jpg', intro = false, end, bare = false } = Astro.props;
@@ -50,6 +51,7 @@ const ogImage = new URL(image, site.url);
   {!bare && <Header />}
   <main id="main"><slot /></main>
   {!bare && <Footer from={end} />}
+  <RsvpDialog />
   <div class="grain" aria-hidden="true"></div>
 
   <script>

@@ -8,9 +8,10 @@ import Chapter from '../components/Chapter.astro';
 import Cut from '../components/Cut.astro';
 import Sleeve from '../components/Sleeve.astro';
 import { site, bio, stats, press, releases, videos, spotifyEmbed, epkExtras, albumLinks, articles, pressPhotos } from '../site.config';
-import { upcomingShows, rng, roman } from '../lib';
+import { rng, roman } from '../lib';
+import { getUpcoming } from '../shows';
 
-const up = upcomingShows().slice(0, 4);
+const up = (await getUpcoming()).slice(0, 4);
 const photos = pressPhotos.map((p) => ({ src: `/press/carlos-rising-${p.name}.jpg`, thumb: `/images/press/${p.name}.jpg`, label: p.label }));
 const logos = [
   { file: '/press/carlos-rising-logo-red.svg', bg: 'var(--paper)', fg: 'var(--red)', label: 'Sign-red on cream' },

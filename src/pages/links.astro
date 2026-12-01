@@ -8,9 +8,10 @@ import Cut from '../components/Cut.astro';
 import Torn from '../components/Torn.astro';
 import { getCollection } from 'astro:content';
 import { site, links, releases, socials } from '../site.config';
-import { upcomingShows, fmtDate } from '../lib';
+import { fmtDate } from '../lib';
+import { getUpcoming, mailbox } from '../shows';
 
-const next = links.showNextShow ? upcomingShows()[0] : undefined;
+const next = links.showNextShow ? (await getUpcoming())[0] : undefined;
 const release = links.showLatestRelease ? releases[0] : undefined;
 const post = links.showLatestPost
   ? (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0]
@@ -42,19 +43,28 @@ const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
 
     <main class="stack">
       <!-- next show ticket -->
-      {next && nd && (
-        <a class="tix stop" style="--d:.15s" href={next.tickets || `/contact?subject=RSVP: ${next.title} ${next.date}`} target={next.tickets && ext(next.tickets) ? '_blank' : undefined} rel="noopener">
-          <span class="tix-main">
-            <span class="tix-date"><span class="label">{nd.toLocaleString('en-US', { month: 'short' })}</span><span class="title">{nd.getDate()}</span></span>
-            <span class="tix-info">
-              <span class="label tix-k">Next show · Admit one</span>
-              <span class="title tix-t">{next.title}</span>
-              <span class="tix-m">{nd.toLocaleString('en-US', { weekday: 'short' })}{next.time && ` · ${next.time}`} · {next.venue}</span>
+      {next && nd && (() => {
+        const inner = (
+          <>
+            <span class="tix-main">
+              <span class="tix-date"><span class="label">{nd.toLocaleString('en-US', { month: 'short' })}</span><span class="title">{nd.getDate()}</span></span>
+              <span class="tix-info">
+                <span class="label tix-k">Next show · {next.free ? 'Free' : 'Admit one'}</span>
+                <span class="title tix-t">{next.title}</span>
+                <span class="tix-m">{nd.toLocaleString('en-US', { weekday: 'short' })}{next.time && ` · ${next.time}`} · {[next.venue, next.city].filter(Boolean).join(', ')}</span>
+              </span>
             </span>
-          </span>
-          <span class="tix-stub"><span>{next.tickets ? 'Tickets' : 'RSVP'}</span></span>
-        </a>
-      )}
+            <span class="tix-stub"><span>{next.tickets ? 'Tickets' : 'RSVP'}</span></span>
+          </>
+        );
+        if (next.tickets) return <a class="tix stop" style="--d:.15s" href={next.tickets} target="_blank" rel="noopener">{inner}</a>;
+        if (next.rsvp && mailbox) return (
+          <button type="button" class="tix stop" style="--d:.15s" data-rsvp={next.id} data-title={next.title}
+            data-when={`${nd.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${next.time ? ` · ${next.time}` : ''}`}
+            data-where={[next.venue, next.city].filter(Boolean).join(' · ')} data-home={next.addressAfterRsvp ? '1' : ''}>{inner}</button>
+        );
+        return <a class="tix stop" style="--d:.15s" href={`/contact?subject=RSVP: ${next.title} ${next.date}`}>{inner}</a>;
+      })()}
 
       <!-- now playing -->
       {release && (
@@ -141,7 +151,7 @@ const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
   .stack { width: 100%; max-width: 520px; margin: 0 auto; padding: 22px 18px 48px; display: grid; gap: 18px; flex: 1; }
 
   /* TICKET */
-  .tix { display: grid; grid-template-columns: 1fr 76px; text-decoration: none; color: var(--ink); filter: drop-shadow(0 8px 10px rgba(42,37,34,.2)); }
+  .tix { display: grid; grid-template-columns: 1fr 76px; text-decoration: none; color: var(--ink); width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; filter: drop-shadow(0 8px 10px rgba(42,37,34,.2)); }
   .tix-main {
     display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center; padding: 14px 16px;
     background-color: var(--paper); background-image: var(--noise); background-size: 220px; background-blend-mode: multiply;

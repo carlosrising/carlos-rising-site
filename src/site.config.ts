@@ -95,8 +95,11 @@ export const releases = [
   { title: 'Peacemaker', type: 'Single', year: '2020', cover: '/images/covers/peacemaker.jpg', link: 'https://open.spotify.com/track/2PcFlzPo3zzXOpGVs8jJUU' },
 ];
 
-export const shows: { date: string; time?: string; title: string; venue: string; city: string; tickets?: string; note?: string }[] = [
-  // Add dates here (YYYY-MM-DD). Past dates move to "Past shows" automatically.
+// Shows. Once Mailbox is connected (MAILBOX_URL + MAILBOX_KEY in Netlify), upcoming shows come from
+// Mailbox and House Band automatically, so you don't need to type them here. Use this list for past
+// shows (they appear under "Past shows"), or for shows you'd rather add by hand.
+export const shows: { date: string; time?: string; title: string; venue: string; city: string; address?: string; tickets?: string; free?: boolean; note?: string }[] = [
+  // Dates in YYYY-MM-DD. Past dates move to "Past shows" automatically.
   // { date: '2027-01-18', time: '7:00 PM', title: 'House Show', venue: 'A Living Room', city: 'Wilmington, NC', tickets: '', note: 'Address sent with RSVP' },
 ];
 

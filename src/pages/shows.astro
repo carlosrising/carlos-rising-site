@@ -6,8 +6,8 @@ import Chapter from '../components/Chapter.astro';
 import ShowList from '../components/ShowList.astro';
 import Logo from '../components/Logo.astro';
 import Marquee from '../components/Marquee.astro';
-import { upcomingShows, pastShows } from '../lib';
-const up = upcomingShows(), past = pastShows();
+import { getUpcoming, getPast } from '../shows';
+const up = await getUpcoming(), past = getPast();
 ---
 <Base title="Shows" description="Upcoming Carlos Rising shows and the House Show Tour." end={past.length ? 'var(--cream-deep)' : 'var(--red)'}>
   <PageHero no="Admit One" kicker="House Shows & Gatherings" title="Shows" sub="Music is best heard up close. Most shows are in living rooms: RSVP and the address comes to your inbox." seed={6} />
