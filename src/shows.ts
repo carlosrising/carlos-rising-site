@@ -23,8 +23,10 @@ export interface Show {
 }
 
 const env = import.meta.env;
-const base = String(env.MAILBOX_URL || '').trim().replace(/\/$/, '');
-const key = String(env.MAILBOX_KEY || '').trim();
+// Accept the values with or without their label, since Mailbox shows them as "MAILBOX_URL=…" lines.
+const clean = (v: unknown, name: string) => String(v || '').trim().replace(new RegExp(`^${name}\\s*=\\s*`, 'i'), '').replace(/^["']|["']$/g, '').trim();
+const base = clean(env.MAILBOX_URL, 'MAILBOX_URL').replace(/\/$/, '');
+const key = clean(env.MAILBOX_KEY, 'MAILBOX_KEY');
 export const mailbox = base && key ? { feed: `${base}/public/${key}/shows`, rsvp: `${base}/public/${key}/rsvp` } : null;
 
 const weekdayOf = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' });
