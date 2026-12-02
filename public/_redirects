@@ -1,0 +1,7 @@
+# Old Squarespace addresses → new pages (Cloudflare Pages and Netlify both read this file)
+/home         /         301
+/tour         /shows    301
+/press        /epk      301
+/press-kit    /epk      301
+/song-links   /links    301
+/cart         /         301

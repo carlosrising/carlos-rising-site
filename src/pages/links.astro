@@ -10,13 +10,13 @@ import { getCollection } from 'astro:content';
 import { site, links, releases, socials } from '../site.config';
 import { fmtDate } from '../lib';
 import { getUpcoming, mailbox } from '../shows';
+import { linksTicketHtml, sigOf } from '../showsCore';
 
 const next = links.showNextShow ? (await getUpcoming())[0] : undefined;
 const release = links.showLatestRelease ? releases[0] : undefined;
 const post = links.showLatestPost
   ? (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0]
   : undefined;
-const nd = next && new Date(next.date + 'T12:00:00');
 const listen = [['Spotify', socials.spotify], ['Apple Music', socials.appleMusic], ['Bandcamp', socials.bandcamp]].filter(([, u]) => u);
 const ext = (u: string) => /^https?:/.test(u);
 const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
@@ -43,28 +43,7 @@ const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
 
     <main class="stack">
       <!-- next show ticket -->
-      {next && nd && (() => {
-        const inner = (
-          <>
-            <span class="tix-main">
-              <span class="tix-date"><span class="label">{nd.toLocaleString('en-US', { month: 'short' })}</span><span class="title">{nd.getDate()}</span></span>
-              <span class="tix-info">
-                <span class="label tix-k">Next show · {next.free ? 'Free' : 'Admit one'}</span>
-                <span class="title tix-t">{next.title}</span>
-                <span class="tix-m">{nd.toLocaleString('en-US', { weekday: 'short' })}{next.time && ` · ${next.time}`} · {[next.venue, next.city].filter(Boolean).join(', ')}</span>
-              </span>
-            </span>
-            <span class="tix-stub"><span>{next.tickets ? 'Tickets' : 'RSVP'}</span></span>
-          </>
-        );
-        if (next.tickets) return <a class="tix stop" style="--d:.15s" href={next.tickets} target="_blank" rel="noopener">{inner}</a>;
-        if (next.rsvp && mailbox) return (
-          <button type="button" class="tix stop" style="--d:.15s" data-rsvp={next.id} data-title={next.title}
-            data-when={`${nd.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${next.time ? ` · ${next.time}` : ''}`}
-            data-where={[next.venue, next.city].filter(Boolean).join(' · ')} data-home={next.addressAfterRsvp ? '1' : ''}>{inner}</button>
-        );
-        return <a class="tix stop" style="--d:.15s" href={`/contact?subject=RSVP: ${next.title} ${next.date}`}>{inner}</a>;
-      })()}
+      <div data-live="links-ticket" data-on={links.showNextShow ? '1' : ''} data-sig={sigOf(next ? [next] : [])}><Fragment set:html={linksTicketHtml(next, !!mailbox)} /></div>
 
       <!-- now playing -->
       {release && (
@@ -151,29 +130,29 @@ const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
   .stack { width: 100%; max-width: 520px; margin: 0 auto; padding: 22px 18px 48px; display: grid; gap: 18px; flex: 1; }
 
   /* TICKET */
-  .tix { display: grid; grid-template-columns: 1fr 76px; text-decoration: none; color: var(--ink); width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; filter: drop-shadow(0 8px 10px rgba(42,37,34,.2)); }
-  .tix-main {
+  :global(.tix) { display: grid; grid-template-columns: 1fr 76px; text-decoration: none; color: var(--ink); width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; filter: drop-shadow(0 8px 10px rgba(42,37,34,.2)); }
+  :global(.tix-main) {
     display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center; padding: 14px 16px;
     background-color: var(--paper); background-image: var(--noise); background-size: 220px; background-blend-mode: multiply;
     border: 2px solid var(--ink); border-right: 0;
     -webkit-mask: radial-gradient(circle 9px at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
             mask: radial-gradient(circle 9px at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
   }
-  .tix-date { display: grid; justify-items: center; border-right: 2px dashed var(--line); padding-right: 12px; }
-  .tix-date .label { color: var(--red); font-size: .6rem; }
-  .tix-date .title { font-size: 2rem; margin: 0; line-height: 1; }
-  .tix-info { display: grid; gap: 2px; min-width: 0; }
-  .tix-k { font-size: .55rem; color: var(--ink-soft); }
-  .tix-t { font-size: 1.3rem; margin: 0; }
-  .tix-m { font-size: .82rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tix-stub {
+  :global(.tix-date) { display: grid; justify-items: center; border-right: 2px dashed var(--line); padding-right: 12px; }
+  :global(.tix-date .label) { color: var(--red); font-size: .6rem; }
+  :global(.tix-date .title) { font-size: 2rem; margin: 0; line-height: 1; }
+  :global(.tix-info) { display: grid; gap: 2px; min-width: 0; }
+  :global(.tix-k) { font-size: .55rem; color: var(--ink-soft); }
+  :global(.tix-t) { font-size: 1.3rem; margin: 0; }
+  :global(.tix-m) { font-size: .82rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :global(.tix-stub) {
     display: grid; place-items: center; background: var(--red); color: var(--cream); border: 2px solid var(--ink); border-left: 2.5px dashed var(--ink);
     transform-origin: 0 100%; transition: transform .55s var(--spring);
     -webkit-mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
             mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
   }
-  .tix-stub span { font: 700 .7rem/1 var(--font-body); letter-spacing: .2em; text-transform: uppercase; writing-mode: vertical-rl; rotate: 180deg; }
-  .tix:hover .tix-stub, .tix:active .tix-stub { transform: rotate(6deg) translate(6px, 2px); }
+  :global(.tix-stub span) { font: 700 .7rem/1 var(--font-body); letter-spacing: .2em; text-transform: uppercase; writing-mode: vertical-rl; rotate: 180deg; }
+  :global(.tix:hover .tix-stub), :global(.tix:active .tix-stub) { transform: rotate(6deg) translate(6px, 2px); }
 
   /* NOW PLAYING */
   .np { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; padding: 14px; background: var(--ink); color: var(--cream); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--mustard); }

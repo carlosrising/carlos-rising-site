@@ -4,7 +4,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Intro from '../components/Intro.astro';
 import RsvpDialog from '../components/RsvpDialog.astro';
-import { site, design } from '../site.config';
+import { site, design, shows as manualShows } from '../site.config';
+import { mailbox } from '../shows';
 interface Props { title?: string; description?: string; image?: string; intro?: boolean; end?: string; bare?: boolean }
 const { title, description = site.description, image = '/images/carlos-wall.jpg', intro = false, end, bare = false } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
@@ -37,7 +38,7 @@ const ogImage = new URL(image, site.url);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('no-intro');
   </script>
 </head>
-<body>
+<body data-feed={mailbox?.feed}>
   <a href="#main" class="sr-only">Skip to content</a>
 
   <!-- Hand-drawn "boil" filters (3 frames, cycled by .boil) -->
@@ -52,6 +53,8 @@ const ogImage = new URL(image, site.url);
   <main id="main"><slot /></main>
   {!bare && <Footer from={end} />}
   <RsvpDialog />
+  {mailbox && <script type="application/json" id="manual-shows" set:html={JSON.stringify(manualShows).replace(/</g, '\\u003c')} />}
+  {mailbox && <script src="../scripts/live-shows.ts"></script>}
   <div class="grain" aria-hidden="true"></div>
 
   <script>
@@ -63,6 +66,8 @@ const ogImage = new URL(image, site.url);
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       }), { rootMargin: '0px 0px -10% 0px' });
       document.querySelectorAll('.stop').forEach((el) => io.observe(el));
+      // Shows redrawn live (live-shows.ts): observe the new ticket stubs too
+      window.addEventListener('live:shows', () => document.querySelectorAll('.stop:not(.in)').forEach((el) => io.observe(el)));
       document.addEventListener('animationend', (e) => { const t = e.target as HTMLElement; if (e.animationName === 'placed' && t.classList.contains('stop')) t.classList.add('done'); });
     };
     const waiting = document.getElementById('intro') && !document.documentElement.matches('.intro-seen, .no-intro');

@@ -11,7 +11,7 @@ import { site, bio, stats, press, releases, videos, spotifyEmbed, epkExtras, alb
 import { rng, roman } from '../lib';
 import { getUpcoming } from '../shows';
 
-const up = (await getUpcoming()).slice(0, 4);
+const up = await getUpcoming();
 const photos = pressPhotos.map((p) => ({ src: `/press/carlos-rising-${p.name}.jpg`, thumb: `/images/press/${p.name}.jpg`, label: p.label }));
 const logos = [
   { file: '/press/carlos-rising-logo-red.svg', bg: 'var(--paper)', fg: 'var(--red)', label: 'Sign-red on cream' },
@@ -217,7 +217,7 @@ const clip = (seed: number) => {
           {epkExtras.stagePlots.map((p) => <a class="btn paper" href={p.file} target="_blank" rel="noopener">{p.label} ↓</a>)}
         </div>
       </div>
-      {up.length > 0 && <ShowList shows={up} />}
+      <ShowList shows={up} limit={4} />
     </div>
   </section>
   <Torn from="var(--denim)" to="var(--cream)" seed={55} flip />

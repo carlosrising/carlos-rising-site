@@ -15,7 +15,7 @@ const up = await getUpcoming(), past = getPast();
   <section class="section bg-mustard">
     <div class="wrap">
       <Chapter kicker="Coming Soon" title="Upcoming" seed={9} />
-      {up.length ? <ShowList shows={up} /> : <p class="lede center" style="margin:0 auto;max-width:40ch">No dates on the calendar right now. Follow along on Instagram for the next one, or host it yourself.</p>}
+      <ShowList shows={up} empty={'<p class="lede center" style="margin:0 auto;max-width:40ch">No dates on the calendar right now. Follow along on Instagram for the next one, or host it yourself.</p>'} />
     </div>
   </section>
   <Torn from="var(--mustard)" to="var(--red)" seed={14} />

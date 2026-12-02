@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import Social from '../components/Social.astro';
 import ShowList from '../components/ShowList.astro';
+import { nextCardHtml, sigOf } from '../showsCore';
 import Torn from '../components/Torn.astro';
 import Chapter from '../components/Chapter.astro';
 import Cut from '../components/Cut.astro';
@@ -17,7 +18,7 @@ const upcoming = await getUpcoming();
 const next = upcoming[0];
 const latest = releases[0];
 const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
-const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric' });
+const nextCard = nextCardHtml(next);
 ---
 <Base intro end={posts.length ? 'var(--denim)' : 'var(--cream)'}>
   <!-- ═════ HERO: a symmetrical title card ═════ -->
@@ -32,17 +33,7 @@ const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('e
       <div class="rule"><i></i></div>
 
       <div class="hero-row">
-        <a class="hcard stop tilt-l" style="--d:.5s" href={next ? '/shows' : '/contact?subject=Host a house show'}>
-          <span class="label">Next Show</span>
-          {next ? (
-            <>
-              <span class="title hcard-t">{next.title}</span>
-              <span class="hcard-m">{nextDate}{next.time && <><br />{next.time}</>}</span>
-              <span class="hcard-m">{[next.venue, next.city].filter(Boolean).join(' · ')}{next.free && <><br /><b class="hcard-free">Free</b></>}</span>
-            </>
-          ) : <><span class="title hcard-t">To be<br/>announced</span><span class="hcard-m">Want one at<br />your place?</span></>}
-          <span class="stripes center"><span></span><span></span><span></span></span>
-        </a>
+        <a class="hcard stop tilt-l" style="--d:.5s" href={nextCard.href} data-live="next-card" data-sig={sigOf(upcoming.slice(0, 1))}><Fragment set:html={nextCard.inner} /></a>
 
         <div class="stamp stop" style="--d:.3s">
           <img src="/images/carlos-wall.jpg" alt="Carlos Rising sitting against a red brick wall" fetchpriority="high" />
@@ -114,11 +105,10 @@ const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('e
   <!-- ═════ CHAPTER THREE: SHOWS ═════ -->
   <section class="section bg-mustard">
     <div class="wrap">
-      <Chapter n={3} title="On the Road" sub={upcoming.length ? 'Most of these are in living rooms. RSVP and the address comes to your inbox.' : 'No dates on the calendar right now. Want the next one to be in your living room?'} seed={44} />
-      {upcoming.length > 0 && <ShowList shows={upcoming.slice(0, 3)} />}
-      <div class="btn-row center" style={upcoming.length ? 'margin-top:44px' : ''}>
-        {upcoming.length ? <a class="btn paper" href="/shows">Every date</a> : <a class="btn paper" href="/contact?subject=Host a house show">Host a house show</a>}
-      </div>
+      <Chapter n={3} title="On the Road" sub="Most shows are in living rooms. RSVP and the address comes to your inbox." seed={44} />
+      <ShowList shows={upcoming} limit={3}
+        more={'<div class="btn-row center" style="margin-top:44px"><a class="btn paper" href="/shows">Every date</a></div>'}
+        empty={'<p class="lede center" style="margin:0 auto 28px;max-width:40ch">No dates on the calendar right now. Want the next one to be in your living room?</p><div class="btn-row center"><a class="btn paper" href="/contact?subject=Host%20a%20house%20show">Host a house show</a></div>'} />
     </div>
   </section>
   <Torn from="var(--mustard)" to="var(--cream)" seed={29} />
@@ -182,11 +172,11 @@ const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('e
     box-shadow: 6px 6px 0 var(--ink);
   }
   .hcard:hover { box-shadow: 3px 3px 0 var(--ink); transform: rotate(var(--r)) translate(3px, 3px); }
-  .hcard .label { color: var(--red); }
-  .hcard-t { font-size: clamp(1.6rem, 2.6vw, 2.1rem); margin: 0; }
-  .hcard-m { font-size: .92rem; color: var(--ink-soft); line-height: 1.4; }
-  .hcard .stripes { width: 72px; margin-top: 6px; }
-  .hcard-free { color: var(--red); letter-spacing: .2em; text-transform: uppercase; font-size: .72rem; }
+  .hcard :global(.label) { color: var(--red); }
+  .hcard :global(.hcard-t) { font-size: clamp(1.6rem, 2.6vw, 2.1rem); margin: 0; }
+  .hcard :global(.hcard-m) { font-size: .92rem; color: var(--ink-soft); line-height: 1.4; }
+  .hcard :global(.stripes) { width: 72px; margin-top: 6px; }
+  .hcard :global(.hcard-free) { color: var(--red); letter-spacing: .2em; text-transform: uppercase; font-size: .72rem; }
   .play { width: 46px; height: 46px; border-radius: 50%; background: var(--red); color: var(--cream); display: grid; place-items: center; font-size: .95rem; padding-left: 3px; margin-top: 4px; }
   .hcard { transition: box-shadow .3s var(--soft), transform .3s var(--spring); }
   .hcard:hover .play { transform: scale(1.12) rotate(-8deg); }
@@ -248,7 +238,7 @@ const nextDate = next && new Date(next.date + 'T12:00:00').toLocaleDateString('e
     .hero-top { justify-content: center; }
     .hero-row { gap: 18px; }
     .hcard { padding: 22px 12px 20px; box-shadow: 4px 4px 0 var(--ink); }
-    .hcard-t { font-size: 1.3rem; }
+    .hcard :global(.hcard-t) { font-size: 1.3rem; }
     .postmark { left: -18px; width: 96px; bottom: 20px; }
   }
 </style>

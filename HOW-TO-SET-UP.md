@@ -33,12 +33,18 @@ Put **carlosrising.com/links** in your Instagram, TikTok and YouTube bios. It's 
 
 ## 1c. Shows update themselves (Mailbox + House Band)
 
-Upcoming shows come from **Mailbox**, which also brings in your **House Band** gigs. Make or edit a gig in either app and the website updates about two minutes later.
+Upcoming shows come from **Mailbox**, which also brings in your **House Band** gigs. The website asks Mailbox for the latest shows every time someone opens a page, so a gig you add or change shows up within a minute or two. Nothing needs rebuilding.
 
-1. In Mailbox: **Settings → Website → Connect my website**. Enter `https://carlosrising.com` and click **Save**.
-2. In Netlify: **Project configuration → Environment variables → Add a variable**. Add the two lines Mailbox shows you: `MAILBOX_URL` and `MAILBOX_KEY`.
-3. In Netlify: **Project configuration → Build & deploy → Build hooks → Add build hook** (name it "Mailbox"). Copy its address into Mailbox's **Build hook** box and click **Save**.
-4. Click **Update site now** in Mailbox once to check it works.
+**Connect it once:** in Mailbox, go to **Settings → Website → Connect my website**. Copy the two values it shows into `mailboxConnection` in `src/site.config.ts` (or send them to Claude to do it):
+
+```ts
+export const mailboxConnection = {
+  url: 'https://mailbox-mu-ten.vercel.app',
+  key: 'paste-the-MAILBOX_KEY-value-here',
+};
+```
+
+These aren't passwords; they're part of your public site. In the same Mailbox window, set **Contact form messages go to** to the inbox you want website messages in.
 
 In each gig (House Band) or event (Mailbox), the **On your website** box sets:
 - **Ticket link**: shows a Tickets button. Leave it blank and people **RSVP** on your site instead.
@@ -46,9 +52,7 @@ In each gig (House Band) or event (Mailbox), the **On your website** box sets:
 - **It's someone's home**: shows only the city. The address is emailed to people after they RSVP.
 - **Private**: keeps it off the website (weddings, corporate gigs).
 
-Everyone who RSVPs is saved on the event (Mailbox shows their names), joins your **Website** mailing list, and gets a confirmation email.
-
-The venue's Instagram, Facebook and website (which Mailbox finds for you) show as little icons on each show.
+Everyone who RSVPs is saved on the event (Mailbox shows their names), joins your **Website** mailing list, and gets a confirmation email. The **contact form** also goes through Mailbox: messages are emailed to you, and hitting Reply answers the sender.
 
 ## 2. Move your blog posts over from Squarespace
 
@@ -69,26 +73,32 @@ To bring old posts over in bulk: in Squarespace go to **Settings → Advanced �
 
 Delete the two sample posts (`house-show-tour.md`, `new-merch.md`) once your real ones are in.
 
-## 3. Put it online (free, about 15 minutes)
+## 3. Put it online: Cloudflare Pages (free)
 
-I recommend **Netlify**. It's free, it handles the contact form with no extra setup, and HTTPS is automatic.
+Cloudflare Pages is free with room to spare: 500 updates a month, unlimited visitors, and HTTPS on your own domain.
 
-1. Make a free account at **github.com** and create a new repository (e.g. `carlos-rising-site`). Upload this folder to it. I can push it for you if you connect the repo to this session.
-2. Make a free account at **netlify.com**, click **Add new site → Import from Git**, and pick that repository. The build settings are already in `netlify.toml`. Click **Deploy**.
-3. You'll get a temporary address like `carlos-rising.netlify.app`. Check everything there first.
-4. **Contact form:** in Netlify, go to **Forms** and turn on email notifications to your inbox.
+1. Make a free account at **dash.cloudflare.com**.
+2. Go to **Workers & Pages → Create → Pages → Connect to Git**, pick GitHub, and allow access to **carlos-rising-site**.
+3. Build settings: framework preset **Astro**. The build command `npm run build` and output folder `dist` fill in for you. Click **Save and Deploy**.
+4. About a minute later you get an address like `carlos-rising-site.pages.dev`. Check it on your phone.
 
-After that, any change you save to GitHub goes live in about a minute.
+After that, every change saved to GitHub goes live in about a minute.
 
 ## 4. Move carlosrising.com over (when you're ready)
 
-1. In Netlify, go to **Domain management → Add a domain** and enter `carlosrising.com`.
-2. **If your domain was bought through Squarespace:** in Squarespace, go to **Domains → carlosrising.com → DNS settings**. Delete the Squarespace records and add the records Netlify shows you (usually an `A` record pointing to `75.2.60.5` and a `CNAME` for `www` pointing to your `.netlify.app` address).
-   **If it's at GoDaddy, Namecheap, etc.:** make the same change there.
-3. Wait up to 24 hours. Netlify adds HTTPS on its own.
-4. Only **cancel the Squarespace website plan after the new site is live**. Keep the domain registration itself (or transfer it out first).
+Cloudflare's easiest, fully free way is to let Cloudflare run your domain's settings (DNS). The domain stays registered where it is now (Squarespace); you're only changing who answers for it.
 
-Old Squarespace links (`/epk`, `/blog/...`) keep working because the paths are the same. If your old site had other pages, add redirects in `netlify.toml`.
+1. In Cloudflare: **Add a domain** → `carlosrising.com` → **Free** plan. Cloudflare copies your current records (keep the **MX** records: they run your email).
+2. Cloudflare shows two **nameservers**. In Squarespace: **Domains → carlosrising.com → DNS → Nameservers → Use custom nameservers**, and enter those two.
+3. Once Cloudflare says the domain is active (minutes to a few hours): **Workers & Pages → carlos-rising-site → Custom domains → Set up a domain**. Add `carlosrising.com`, then `www.carlosrising.com`.
+4. In Mailbox → Settings → Website, change **Your website** to `https://carlosrising.com`.
+5. Only once carlosrising.com shows the new site, cancel the **Squarespace website plan**. Keep the domain registration.
+
+Old Squarespace links (`/epk`, `/blog/...`) keep working, and the few that changed are redirected (`public/_redirects`).
+
+## Netlify
+
+The site no longer needs Netlify. You can delete the Netlify project once Cloudflare is live: in Netlify, **Project configuration → General → Delete project**. Also delete the access token you made for Claude (**User settings → Applications**).
 
 ## Working on it on your own computer (optional)
 
@@ -118,6 +128,6 @@ Retro, symmetrical and handmade, with your brand colors, fonts, logo and stripes
 - **Shows**: upcoming and past dates (sorted automatically), RSVP and tickets buttons
 - **Blog**: post list, individual posts, RSS feed at `/rss.xml`
 - **EPK** (`/epk`): bio in 3 lengths with copy buttons, stats, music, press quotes, downloadable hi-res photos, logos in all 3 brand colorways, color swatches, live setup, and a **Save as PDF** button
-- **Contact**: form (works on Netlify) and emails
+- **Contact**: form (sends through Mailbox) and emails
 - Brand: Cream / Mustard / Denim / Sign-red / Ink, Fraunces Black + Inter, racing stripes, vector logo
 - SEO: page titles, social share images, sitemap, mobile layout
