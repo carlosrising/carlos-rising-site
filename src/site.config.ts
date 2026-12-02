@@ -79,7 +79,7 @@ export const albumLinks = [
 // Copy these two from Mailbox → Settings → Website. They aren't passwords: they're part of your public site.
 export const mailboxConnection = {
   url: 'https://mailbox-mu-ten.vercel.app',
-  key: '', // the MAILBOX_KEY value, e.g. 'a1b2c3d4e5f6a7b8c9'
+  key: 'deec39478ffe04dc80', // the MAILBOX_KEY value from Mailbox → Settings → Website
 };
 
 // Spotify player: the part after open.spotify.com/
