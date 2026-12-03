@@ -7,8 +7,6 @@ import RecordShop from '../components/RecordShop.astro';
 import TapeDeck from '../components/TapeDeck.astro';
 import BackstagePass from '../components/BackstagePass.astro';
 import RetroTV from '../components/RetroTV.astro';
-import Clapper from '../components/Clapper.astro';
-import Countdown from '../components/Countdown.astro';
 import { releases, spotifyEmbed, socials } from '../site.config';
 const records = releases.filter((r) => !r.credit && r.type !== 'Single');
 const singles = releases.filter((r) => !r.credit && r.type === 'Single');
@@ -39,8 +37,6 @@ const platforms = [['Spotify', socials.spotify], ['Apple Music', socials.appleMu
   <section class="section bg-ink filmstrip">
     <span class="film-scratches" aria-hidden="true"></span>
     <div class="wrap">
-      <Clapper title="Carlos Vision" scene="Side B · Videos" take="02" roll="B" />
-      <Countdown caption="Pick a channel" />
       <RetroTV />
     </div>
   </section>

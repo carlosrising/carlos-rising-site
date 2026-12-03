@@ -9,7 +9,6 @@ import Cut from '../components/Cut.astro';
 import RecordShop from '../components/RecordShop.astro';
 import RetroTV from '../components/RetroTV.astro';
 import Clapper from '../components/Clapper.astro';
-import Countdown from '../components/Countdown.astro';
 import { site, bio, stats, press, releases, videos, spotifyEmbed, epkExtras, albumLinks, articles, pressPhotos } from '../site.config';
 import { rng, roman } from '../lib';
 import { getUpcoming } from '../shows';
@@ -137,8 +136,6 @@ const clip = (seed: number) => {
   <section id="videos" class="section bg-ink filmstrip">
     <span class="film-scratches" aria-hidden="true"></span>
     <div class="wrap">
-      <Clapper title="The Pictures" scene="Part II · Videos" take="02" roll="B" />
-      <Countdown caption="Carlos Vision" />
       <RetroTV />
     </div>
   </section>

@@ -3,6 +3,7 @@
 // the knobs) and the screen flashes static, then tunes in. Videos load only when someone presses play,
 // so the page stays light. "All videos" plays the channel's whole long-form list in YouTube's player.
 import { getVideos, longformList } from '../videos';
+import Logo from './Logo.astro';
 interface Props { limit?: number }
 const { limit = 0 } = Astro.props;
 const all = await getVideos();
@@ -26,7 +27,7 @@ const first = list[0];
           </div>
         </div>
         <div class="tv-panel">
-          <span class="tv-brand title">Carlos<br />Vision</span>
+          <span class="tv-brand" aria-hidden="true"><Logo size="34px" color="#f0d9a8" /></span>
           <button type="button" class="tv-knob" data-step="-1" aria-label="Previous channel"><span>‹</span></button>
           <button type="button" class="tv-knob" data-step="1" aria-label="Next channel"><span>›</span></button>
           <span class="tv-grille" aria-hidden="true"></span>
@@ -86,7 +87,7 @@ const first = list[0];
   .tv-osd { position: absolute; right: 7%; top: 7%; font: 700 1.3rem/1 ui-monospace, 'Courier New', monospace; color: #7dff7a; text-shadow: 0 0 6px rgba(125,255,122,.8); letter-spacing: .08em; opacity: 0; transition: opacity .15s steps(2, end); }
   .tuning .tv-osd, .tv-screen:hover .tv-osd { opacity: 1; }
   .tv-panel { display: grid; justify-items: center; align-content: start; gap: 16px; padding-top: 6px; }
-  .tv-brand { color: #f0d9a8; font-size: .95rem; line-height: .95; text-align: center; font-style: italic; }
+  .tv-brand { display: grid; opacity: .9; }
   .tv-knob {
     width: 62px; height: 62px; border-radius: 50%; cursor: pointer; border: 2px solid var(--ink); color: var(--ink);
     background: radial-gradient(circle at 40% 35%, #f3eadf, #c9bba7 60%, #9b8d79); box-shadow: 0 4px 0 #2a2522, inset 0 -3px 6px rgba(0,0,0,.25);
@@ -124,7 +125,6 @@ const first = list[0];
     .tvset { grid-template-columns: 1fr; }
     .tv-cab { grid-template-columns: 1fr; padding: 14px; gap: 12px; }
     .tv-panel { grid-auto-flow: column; justify-content: space-between; align-items: center; padding: 0 6px; }
-    .tv-brand br { display: none; }
     .tv-knob { width: 50px; height: 50px; }
     .tv-grille { width: 80px; height: 40px; }
     .guide { max-height: 420px; }
