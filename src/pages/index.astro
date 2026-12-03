@@ -8,7 +8,8 @@ import Torn from '../components/Torn.astro';
 import Chapter from '../components/Chapter.astro';
 import Cut from '../components/Cut.astro';
 import Marquee from '../components/Marquee.astro';
-import Sleeve from '../components/Sleeve.astro';
+import RecordShop from '../components/RecordShop.astro';
+import RetroTV from '../components/RetroTV.astro';
 import Postcard from '../components/Postcard.astro';
 import { getCollection } from 'astro:content';
 import { site, bio, releases, videos, spotifyEmbed } from '../site.config';
@@ -64,17 +65,15 @@ const nextCard = nextCardHtml(next);
     </div>
   </section>
 
-  <Marquee items={['Now playing in living rooms', 'The House Show Tour', 'Bring your own chair', 'Book a show at your place', 'Admit one']} />
+  <Marquee tone="ink" items={['Now playing in living rooms', 'The House Show Tour', 'Bring your own chair', 'Book a show at your place', 'Admit one']} />
 
   <!-- ═════ CHAPTER ONE: MUSIC ═════ -->
-  <section class="section bg-ink">
+  <section class="section bg-red bg-sunburst">
     <div class="wrap">
-      <Chapter n={1} title="The Music" sub="Pull a record off the shelf." seed={21} />
-      <div class="sleeves">
-        {releases.slice(0, 4).map((r, i) => <Sleeve {...r} i={i} />)}
-      </div>
+      <Chapter n={1} title="The Music" sub="The new album, spinning now." seed={21} />
+      <RecordShop releases={releases.filter((r) => r.type === 'Album' && !r.credit).slice(0, 1)} label="Out now" />
       <div class="btn-row center disco-more">
-        <a class="btn paper" href="/music">Full discography ({releases.length})</a>
+        <a class="btn paper" href="/music">The full catalog ({releases.length} releases)</a>
       </div>
       <div class="player stop">
         {spotifyEmbed
@@ -83,7 +82,7 @@ const nextCard = nextCardHtml(next);
       </div>
     </div>
   </section>
-  <Torn from="var(--ink)" to="var(--cream)" seed={3} />
+  <Torn from="var(--red)" to="var(--cream)" seed={3} />
 
   <!-- ═════ CHAPTER TWO: ABOUT ═════ -->
   <section class="section">
@@ -116,14 +115,12 @@ const nextCard = nextCardHtml(next);
   </section>
   <Torn from="var(--mustard)" to="var(--cream)" seed={29} />
 
-  {videos.length > 0 && (
-    <section class="section">
-      <div class="wrap">
-        <Chapter kicker="An Intermission" title={videos[0].title} seed={51} />
-        <div class="tv stop"><div class="tv-in"><iframe src={`https://www.youtube-nocookie.com/embed/${videos[0].id}`} title={videos[0].title} loading="lazy" allowfullscreen></iframe></div></div>
-      </div>
-    </section>
-  )}
+  <section class="section">
+    <div class="wrap">
+      <Chapter kicker="An Intermission" title="Now Showing" sub="Pick a channel." seed={51} />
+      <RetroTV />
+    </div>
+  </section>
 
   <!-- ═════ CHAPTER FOUR: HOST + MERCH ═════ -->
   <section class="section">
@@ -191,7 +188,7 @@ const nextCard = nextCardHtml(next);
 
   /* MUSIC */
   .sleeves { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(36px, 4vw, 56px); margin-bottom: 64px; }
-  .disco-more { margin: -20px 0 56px; }
+  .disco-more { margin: clamp(48px, 6vw, 72px) 0 56px; }
   .player { max-width: 760px; margin: 0 auto; }
   .player iframe { width: 100%; border: 0; border-radius: 12px; }
 

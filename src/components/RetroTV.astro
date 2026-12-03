@@ -1,0 +1,187 @@
+---
+// One TV for all the videos: a wood-cabinet set with a channel guide beside it. Pick a channel (or turn
+// the knobs) and the screen flashes static, then tunes in. Videos load only when someone presses play,
+// so the page stays light. "All videos" plays the channel's whole long-form list in YouTube's player.
+import { getVideos, longformList } from '../videos';
+interface Props { limit?: number }
+const { limit = 0 } = Astro.props;
+const all = await getVideos();
+const list = limit ? all.slice(0, limit) : all;
+const fmtDate = (d?: string) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '');
+const first = list[0];
+---
+{first && (
+  <div class="tvset" data-tv data-list={longformList}>
+    <div class="tv stop">
+      <div class="tv-cab">
+        <div class="tv-screen-wrap">
+          <div class="tv-screen" data-screen>
+            <button type="button" class="tv-poster" data-play aria-label={`Play ${first.title}`}>
+              <img data-thumb src={`https://i.ytimg.com/vi/${first.id}/hqdefault.jpg`} alt="" loading="lazy" />
+              <span class="tv-playbtn" aria-hidden="true">▶</span>
+            </button>
+            <span class="tv-static" aria-hidden="true"></span>
+            <span class="tv-scan" aria-hidden="true"></span>
+            <span class="tv-osd" data-osd aria-hidden="true">CH 01</span>
+          </div>
+        </div>
+        <div class="tv-panel">
+          <span class="tv-brand title">Carlos<br />Vision</span>
+          <button type="button" class="tv-knob" data-step="-1" aria-label="Previous channel"><span>‹</span></button>
+          <button type="button" class="tv-knob" data-step="1" aria-label="Next channel"><span>›</span></button>
+          <span class="tv-grille" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="tv-legs" aria-hidden="true"><i></i><i></i></div>
+      <p class="tv-now"><span class="label">Now showing</span> <span data-now>{first.title}</span></p>
+    </div>
+
+    <nav class="guide card-paper stop" style="--d:.15s" aria-label="Channel guide">
+      <div class="g-head"><span class="title">Channel Guide</span><span class="label">{list.length} videos</span></div>
+      <ol class="g-list">
+        {list.map((v, i) => (
+          <li><button type="button" class:list={['g-ch', { on: i === 0 }]} data-ch={i} data-id={v.id} data-title={v.title} aria-current={i === 0 ? 'true' : undefined}>
+            <span class="g-n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="g-t">{v.title}</span>
+            <span class="g-d">{fmtDate(v.date)}</span>
+          </button></li>
+        ))}
+        {longformList && (
+          <li><button type="button" class="g-ch g-all" data-all>
+            <span class="g-n">∞</span><span class="g-t">All videos, back to back</span><span class="g-d">Playlist</span>
+          </button></li>
+        )}
+      </ol>
+    </nav>
+  </div>
+)}
+
+<style>
+  .tvset { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(28px, 4vw, 48px); align-items: start; max-width: 1120px; margin: 0 auto; }
+  .tv { position: relative; }
+  .tv-cab {
+    display: grid; grid-template-columns: 1fr 92px; gap: 18px; padding: 22px; border-radius: 26px; border: 2px solid var(--ink);
+    background:
+      repeating-linear-gradient(92deg, rgba(0,0,0,.08) 0 3px, transparent 3px 9px, rgba(255,255,255,.05) 9px 11px, transparent 11px 19px),
+      linear-gradient(180deg, #8a5a36, #6b4127 60%, #5a3520);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.18), 0 26px 40px -18px rgba(0,0,0,.7);
+  }
+  .tv-screen-wrap { background: #1d1917; border-radius: 22px; padding: 14px; box-shadow: inset 0 0 0 3px #3a322d, inset 0 6px 14px rgba(0,0,0,.7); }
+  .tv-screen { position: relative; aspect-ratio: 4 / 3; border-radius: 18% / 14%; overflow: hidden; background: #111; box-shadow: inset 0 0 40px rgba(0,0,0,.9); }
+  .tv-screen :global(iframe), .tv-screen :global(.tv-poster) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .tv-screen :global(.tv-poster) { padding: 0; background: #111; cursor: pointer; }
+  .tv-screen :global(.tv-poster img) { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85) contrast(1.05); }
+  .tv-screen :global(.tv-playbtn) {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--red); color: var(--cream); font-size: 1.6rem; padding-left: 6px; border: 3px solid var(--cream); box-shadow: 4px 4px 0 var(--ink);
+    transition: scale .2s steps(3, end);
+  }
+  .tv-screen :global(.tv-poster:hover .tv-playbtn) { scale: 1.1; }
+  .tv-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.18) 2px 3px); mix-blend-mode: multiply; }
+  .tv-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.14), transparent 45%), radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.45)); }
+  /* Static between channels: noise jumping around at ~12fps */
+  .tv-static { position: absolute; inset: -20%; pointer-events: none; opacity: 0; background-image: var(--noise); background-size: 120px; filter: contrast(3) brightness(1.4) grayscale(1); }
+  .tuning .tv-static { opacity: .95; animation: tv-static .3s steps(1, end) infinite; }
+  @keyframes tv-static { 0% { translate: 0 0; } 25% { translate: -6% 4%; } 50% { translate: 5% -5%; } 75% { translate: -3% -7%; } }
+  .tv-osd { position: absolute; right: 7%; top: 7%; font: 700 1.3rem/1 ui-monospace, 'Courier New', monospace; color: #7dff7a; text-shadow: 0 0 6px rgba(125,255,122,.8); letter-spacing: .08em; opacity: 0; transition: opacity .15s steps(2, end); }
+  .tuning .tv-osd, .tv-screen:hover .tv-osd { opacity: 1; }
+  .tv-panel { display: grid; justify-items: center; align-content: start; gap: 16px; padding-top: 6px; }
+  .tv-brand { color: #f0d9a8; font-size: .95rem; line-height: .95; text-align: center; font-style: italic; }
+  .tv-knob {
+    width: 62px; height: 62px; border-radius: 50%; cursor: pointer; border: 2px solid var(--ink); color: var(--ink);
+    background: radial-gradient(circle at 40% 35%, #f3eadf, #c9bba7 60%, #9b8d79); box-shadow: 0 4px 0 #2a2522, inset 0 -3px 6px rgba(0,0,0,.25);
+    font: 900 1.6rem/1 var(--font-title); transition: rotate .25s steps(3, end), translate .12s steps(2, end);
+  }
+  .tv-knob:hover { rotate: 25deg; } .tv-knob[data-step="-1"]:hover { rotate: -25deg; }
+  .tv-knob:active { translate: 0 3px; box-shadow: 0 1px 0 #2a2522, inset 0 -3px 6px rgba(0,0,0,.25); }
+  .tv-grille { width: 62px; height: 90px; border-radius: 8px; background: repeating-linear-gradient(transparent 0 5px, rgba(0,0,0,.45) 5px 8px); border: 2px solid rgba(0,0,0,.5); }
+  .tv-legs { display: flex; justify-content: space-between; padding: 0 16%; margin-top: -2px; }
+  .tv-legs i { width: 16px; height: 34px; background: #4a2c1a; border: 2px solid var(--ink); border-top: 0; transform: skewX(8deg); }
+  .tv-legs i:last-child { transform: skewX(-8deg); }
+  .tv-now { margin: 16px 0 0; text-align: center; color: inherit; }
+  .tv-now .label { color: var(--mustard); margin-right: 6px; }
+
+  /* TV-Guide style listing */
+  .guide { padding: 22px 20px 16px; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--red); max-height: 560px; display: flex; flex-direction: column; }
+  .g-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double var(--ink); padding-bottom: 10px; margin-bottom: 6px; }
+  .g-head .title { font-size: 1.6rem; margin: 0; }
+  .g-head .label { color: var(--red); font-size: .6rem; }
+  .g-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .g-ch {
+    width: 100%; display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: baseline; text-align: left; cursor: pointer;
+    background: none; border: 0; border-bottom: 1.5px dashed var(--line); padding: 10px 6px; color: var(--ink); font: inherit;
+    transition: background .15s steps(2, end);
+  }
+  .g-ch:hover { background: rgba(223,166,60,.25); }
+  .g-ch.on { background: var(--ink); color: var(--cream); }
+  .g-ch.on .g-n { color: var(--mustard); }
+  .g-n { font: 700 .8rem/1 ui-monospace, 'Courier New', monospace; color: var(--red); }
+  .g-t { font-weight: 600; font-size: .95rem; line-height: 1.3; }
+  .g-d { font-size: .72rem; opacity: .7; white-space: nowrap; }
+  .g-all .g-t { font-style: italic; }
+
+  @media (max-width: 900px) {
+    .tvset { grid-template-columns: 1fr; }
+    .tv-cab { grid-template-columns: 1fr; padding: 14px; gap: 12px; }
+    .tv-panel { grid-auto-flow: column; justify-content: space-between; align-items: center; padding: 0 6px; }
+    .tv-brand br { display: none; }
+    .tv-knob { width: 50px; height: 50px; }
+    .tv-grille { width: 80px; height: 40px; }
+    .guide { max-height: 420px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tuning .tv-static { animation: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tv]').forEach((set) => {
+    const screen = set.querySelector<HTMLElement>('[data-screen]')!;
+    const osd = set.querySelector<HTMLElement>('[data-osd]')!;
+    const now = set.querySelector<HTMLElement>('[data-now]')!;
+    const chans = [...set.querySelectorAll<HTMLButtonElement>('.g-ch[data-id]')];
+    const all = set.querySelector<HTMLButtonElement>('[data-all]');
+    let cur = 0;
+    const embed = (src: string) => {
+      screen.querySelector('iframe')?.remove();
+      screen.querySelector('.tv-poster')?.remove();
+      const f = document.createElement('iframe');
+      f.src = src; f.title = now.textContent || 'Video'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      screen.prepend(f);
+    };
+    const poster = (id: string, title: string) => {
+      screen.querySelector('iframe')?.remove();
+      let p = screen.querySelector<HTMLButtonElement>('.tv-poster');
+      if (!p) {
+        p = document.createElement('button'); p.type = 'button'; p.className = 'tv-poster'; p.dataset.play = '';
+        p.innerHTML = '<img alt="" /><span class="tv-playbtn" aria-hidden="true">▶</span>';
+        screen.prepend(p);
+      }
+      p.setAttribute('aria-label', `Play ${title}`);
+      p.querySelector('img')!.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    };
+    // Flip the channel: static for a moment, then the new picture. `play` starts it straight away.
+    const tune = (i: number, play: boolean) => {
+      cur = (i + chans.length) % chans.length;
+      const b = chans[cur];
+      chans.forEach((c) => { c.classList.toggle('on', c === b); c.toggleAttribute('aria-current', c === b); });
+      all?.classList.remove('on');
+      b.scrollIntoView({ block: 'nearest' });
+      osd.textContent = `CH ${String(cur + 1).padStart(2, '0')}`;
+      now.textContent = b.dataset.title || '';
+      screen.classList.add('tuning');
+      setTimeout(() => {
+        if (play) embed(`https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&rel=0`);
+        else poster(b.dataset.id!, b.dataset.title || '');
+        setTimeout(() => screen.classList.remove('tuning'), 260);
+      }, 320);
+    };
+    chans.forEach((b, i) => b.addEventListener('click', () => tune(i, true)));
+    set.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((k) => k.addEventListener('click', () => tune(cur + Number(k.dataset.step), !!screen.querySelector('iframe'))));
+    screen.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-play]')) tune(cur, true); });
+    all?.addEventListener('click', () => {
+      chans.forEach((c) => { c.classList.remove('on'); c.removeAttribute('aria-current'); });
+      all.classList.add('on'); osd.textContent = 'CH ∞'; now.textContent = 'All videos, back to back';
+      screen.classList.add('tuning');
+      setTimeout(() => { embed(`https://www.youtube-nocookie.com/embed/videoseries?list=${set.dataset.list}&autoplay=1&rel=0`); setTimeout(() => screen.classList.remove('tuning'), 260); }, 320);
+    });
+  });
+</script>

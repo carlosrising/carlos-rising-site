@@ -85,7 +85,10 @@ export const mailboxConnection = {
 // Spotify player: the part after open.spotify.com/
 export const spotifyEmbed = 'artist/0BeAuKNzkpVr6w0nLi5tro';
 
-// YouTube video IDs (the part after watch?v=). First one is featured.
+// YouTube: the Videos TV lists your channel's long-form videos automatically (newest first, no Shorts),
+// fetched when the site is built. Videos listed below are added after those (older favourites).
+export const youtubeChannelId = 'UCtjy9BsyOWktupvWC_SS8ww';
+// YouTube video IDs (the part after watch?v=).
 export const videos: { id: string; title: string }[] = [
   { id: 'ax5U2IczE9s', title: 'Amsterdam' },
   { id: 'dn1xYRjAqio', title: 'Change the World — Live on The Voice' },
@@ -98,13 +101,15 @@ export const videos: { id: string; title: string }[] = [
 // `credit` is for releases by other artists you're featured on.
 // The first one is "Now playing" on the homepage and link page.
 const spotifySearch = (q: string) => `https://open.spotify.com/search/${encodeURIComponent(q)}`;
-export const releases: { title: string; type: string; year: string; cover: string; link: string; credit?: string }[] = [
-  { title: 'Amsterdam', type: 'Album', year: '2026', cover: '/images/covers/amsterdam.jpg', link: 'https://open.spotify.com/track/6dmaJr0ZJhHuhxT8SuavjK' },
+export const releases: { title: string; type: string; year: string; cover: string; link: string; credit?: string; tracks?: string[] }[] = [
+  { title: 'Amsterdam', type: 'Album', year: '2026', cover: '/images/covers/amsterdam.jpg', link: 'https://open.spotify.com/track/6dmaJr0ZJhHuhxT8SuavjK',
+    tracks: ['Hard to Please', 'For the Fire', 'Runaway Train', 'Amsterdam', 'Peace of Mind', 'Bad For My Health', 'Life', 'Montana', 'So Close... So Far', 'Glory'] },
   { title: 'For the Fire', type: 'Single', year: '2026', cover: '/images/covers/for-the-fire.jpg', link: 'https://open.spotify.com/track/7zQfGNk4DwN8kQIl33AHqr' },
   { title: 'Hard to Please', type: 'Single', year: '2026', cover: '/images/covers/hard-to-please.jpg', link: 'https://open.spotify.com/track/1e8N0nNxFdWpoHjezH5Icg' },
   { title: 'If I Only Had a Day', type: 'Single', year: '2024', cover: '/images/covers/if-i-only-had-a-day.jpg', link: spotifySearch('If I Only Had a Day Carlos Rising') },
   { title: 'Drifting', type: 'Single', year: '2024', cover: '/images/covers/drifting.jpg', link: 'https://open.spotify.com/track/3aMqcYQinFdmGqt8DjpiOU' },
-  { title: 'It’s Just a Phase', type: 'EP', year: '2024', cover: '/images/covers/its-just-a-phase.jpg', link: spotifySearch("It's Just a Phase Carlos Rising") },
+  { title: 'It’s Just a Phase', type: 'EP', year: '2024', cover: '/images/covers/its-just-a-phase.jpg', link: spotifySearch("It's Just a Phase Carlos Rising"),
+    tracks: ['Blame', 'Simply in Love', 'Counter', 'Say That You Love Me Again', 'Money', 'Blue For You'] },
   { title: 'Say That You Love Me Again', type: 'Single', year: '2023', cover: '/images/covers/say-that-you-love-me-again.jpg', link: spotifySearch('Say That You Love Me Again Carlos Rising') },
   { title: 'Money', type: 'Single', year: '2023', cover: '/images/covers/money.jpg', link: spotifySearch('Money Carlos Rising') },
   { title: 'Simply in Love', type: 'Single', year: '2023', cover: '/images/covers/simply-in-love.jpg', link: 'https://open.spotify.com/track/2l3vDZiOi6c8NLoMv3LmP1' },

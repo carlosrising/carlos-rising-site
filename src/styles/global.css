@@ -75,6 +75,14 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .bg-deep { background-color: var(--cream-deep); }
 .bg-mustard { background-color: var(--mustard); color: var(--ink); }
 .bg-denim { background-color: var(--denim); color: var(--ink); }
+/* use with bg-red: <section class="bg-red bg-sunburst"> */
+.bg-red.bg-sunburst {
+  /* 70s record-shop sunburst: rays from below the section, in sign-red */
+  background-color: var(--red); color: var(--cream);
+  background-image: radial-gradient(ellipse at 50% 115%, rgba(223,166,60,.35), transparent 60%),
+    repeating-conic-gradient(from -90deg at 50% 115%, rgba(0,0,0,0) 0 4deg, rgba(0,0,0,.09) 4deg 8deg), var(--noise);
+  background-size: auto, auto, 220px; background-blend-mode: normal, normal, multiply;
+}
 .bg-ink, .bg-red, .bg-deep, .bg-mustard, .bg-denim { background-image: var(--noise); background-size: 220px; background-blend-mode: multiply; }
 
 /* ── Type labels: little typewriter tags ── */

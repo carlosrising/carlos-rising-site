@@ -6,7 +6,8 @@ import ShowList from '../components/ShowList.astro';
 import Torn from '../components/Torn.astro';
 import Chapter from '../components/Chapter.astro';
 import Cut from '../components/Cut.astro';
-import Sleeve from '../components/Sleeve.astro';
+import RecordShop from '../components/RecordShop.astro';
+import RetroTV from '../components/RetroTV.astro';
 import { site, bio, stats, press, releases, videos, spotifyEmbed, epkExtras, albumLinks, articles, pressPhotos } from '../site.config';
 import { rng, roman } from '../lib';
 import { getUpcoming } from '../shows';
@@ -114,8 +115,8 @@ const clip = (seed: number) => {
   <section id="listen" class="section bg-ink">
     <div class="wrap">
       <Chapter kicker="Part II" title="The Music" seed={24} />
-      <div class="sleeves">{releases.slice(0, 4).map((r, i) => <Sleeve {...r} i={i} />)}</div>
-      <div class="btn-row center" style="margin:-24px 0 48px"><a class="btn paper" href="/music">Full discography ({releases.length} releases)</a></div>
+      <RecordShop releases={releases.filter((r) => r.type === 'Album' && !r.credit).slice(0, 1)} label="Latest release" />
+      <div class="btn-row center" style="margin:56px 0 48px"><a class="btn paper" href="/music">Full discography ({releases.length} releases)</a></div>
       {albumLinks.length > 0 && (
         <div class="album-links">
           <span class="label">Stream “{releases[0]?.title}” on</span>
@@ -127,7 +128,7 @@ const clip = (seed: number) => {
           ? <iframe src={`https://open.spotify.com/embed/${spotifyEmbed}?utm_source=generator&theme=0`} height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Listen on Spotify"></iframe>
           : <div class="placeholder">Spotify player — add your link in <code>src/site.config.ts</code>.</div>}
       </div>
-      {videos.length > 0 && <div class="vids">{videos.slice(0, 4).map((v) => <div class="vid"><iframe src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={v.title} loading="lazy" allowfullscreen></iframe></div>)}</div>}
+      <div class="epk-tv"><RetroTV /></div>
     </div>
   </section>
   <Torn from="var(--ink)" to="var(--cream)" seed={26} />
@@ -312,6 +313,7 @@ const clip = (seed: number) => {
   .sleeves { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(36px, 4vw, 56px); margin-bottom: 56px; }
   .player { max-width: 760px; margin: 0 auto; }
   .player iframe { width: 100%; border: 0; border-radius: 12px; }
+  .epk-tv { margin-top: 64px; }
   .vids { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 28px; margin-top: 48px; }
   .vid { position: relative; aspect-ratio: 16/9; border: 10px solid var(--paper); }
   .vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

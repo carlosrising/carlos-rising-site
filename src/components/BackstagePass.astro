@@ -1,0 +1,60 @@
+---
+// Features as laminated backstage passes on lanyards: a "GUEST" band, the cover, who it's with.
+// Hover and the pass swings on its lanyard.
+interface Release { title: string; type: string; year: string; cover: string; link: string; credit?: string }
+interface Props { releases: Release[] }
+const { releases } = Astro.props;
+const bands = ['var(--red)', 'var(--mustard)', 'var(--denim)'];
+const ext = (u: string) => /^https?:/.test(u);
+---
+<ul class="passes">
+  {releases.map((r, i) => (
+    <li class:list={['pass-wrap stop', i % 2 ? 'tilt-r2' : 'tilt-l2']} style={`--band:${bands[i % 3]};--d:${i * 0.1}s`}>
+      <span class="lanyard" aria-hidden="true"></span>
+      <a class="pass" href={r.link} target={ext(r.link) ? '_blank' : undefined} rel={ext(r.link) ? 'noopener' : undefined} aria-label={`${r.title} on Spotify`}>
+        <span class="clip" aria-hidden="true"></span>
+        <span class="p-band"><span class="label">All Access</span><span class="title">Guest</span></span>
+        <img src={r.cover} alt={`${r.title} cover`} loading="lazy" />
+        <span class="p-info">
+          <span class="title p-title">{r.title}</span>
+          <span class="p-credit">{r.credit}</span>
+          <span class="label p-meta">{r.type} · {r.year}</span>
+        </span>
+        <span class="p-barcode" aria-hidden="true"></span>
+        <span class="p-shine" aria-hidden="true"></span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .passes { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(36px, 6vw, 80px); }
+  .pass-wrap { position: relative; width: min(78vw, 250px); padding-top: 90px; }
+  .lanyard {
+    position: absolute; left: 50%; top: -40px; width: 26px; height: 140px; translate: -50% 0;
+    background: repeating-linear-gradient(180deg, var(--band) 0 14px, var(--ink) 14px 16px, var(--paper) 16px 22px, var(--ink) 22px 24px);
+    clip-path: polygon(0 0, 100% 0, 80% 100%, 20% 100%); opacity: .95;
+  }
+  .pass {
+    position: relative; display: grid; text-decoration: none; color: var(--ink); transform-origin: 50% -60px;
+    background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 18px 28px -14px rgba(0,0,0,.55);
+  }
+  .pass:hover, .pass:focus-visible { animation: swing 1.8s ease-in-out infinite, pass-hand .5s steps(1, end) infinite; }
+  @keyframes swing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes pass-hand { 0% { translate: 1px 0; } 25% { translate: -1px 1px; } 50% { translate: 0 -1px; } 75% { translate: 1px 1px; } }
+  .clip { position: absolute; z-index: 2; left: 50%; top: 8px; width: 46px; height: 12px; translate: -50% 0; border-radius: 6px; background: linear-gradient(#cfc7bd, #8e867e); border: 1.5px solid #5e5750; }
+  .p-band { display: flex; justify-content: space-between; align-items: baseline; padding: 30px 16px 12px; background: var(--band); color: var(--ink); border-bottom: 2px solid var(--ink); }
+  .p-band .label { font-size: .62rem; }
+  .p-band .title { font-size: 2rem; margin: 0; line-height: 1; text-transform: uppercase; letter-spacing: .02em; }
+  .pass img { width: 100%; aspect-ratio: 1; object-fit: cover; border-bottom: 2px solid var(--ink); }
+  .p-info { display: grid; gap: 4px; padding: 14px 16px 6px; }
+  .p-title { font-size: 1.5rem; margin: 0; line-height: 1.05; }
+  .p-credit { font-size: .88rem; color: var(--ink-soft); line-height: 1.35; }
+  .p-meta { color: var(--red); font-size: .6rem; margin-top: 4px; }
+  .p-barcode { height: 30px; margin: 8px 16px 14px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 13px); opacity: .8; }
+  /* the laminate catching light */
+  .p-shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 45%, transparent 55%); translate: -60% 0; transition: translate .8s var(--soft); }
+  .pass:hover .p-shine { translate: 60% 0; }
+  @media (prefers-reduced-motion: reduce) { .pass:hover { animation: none; } }
+</style>

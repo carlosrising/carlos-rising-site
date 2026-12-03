@@ -1,0 +1,116 @@
+---
+// Albums & EPs, big: the sleeve with its record half out, spinning, the cover art on the record's label
+// (so you can see it turn) and a light sheen that stays put while the grooves go round. Next to it, a
+// paper card with the tracklist and a Spotify button. Alternates sides when there's more than one.
+import Logo from './Logo.astro';
+interface Release { title: string; type: string; year: string; cover: string; link: string; tracks?: string[]; credit?: string }
+interface Props { releases: Release[]; label?: string }
+const { releases, label = 'Now spinning' } = Astro.props;
+const ext = (u: string) => /^https?:/.test(u);
+const labels = ['var(--mustard)', 'var(--denim)', 'var(--red)'];
+---
+<div class="shop">
+  {releases.map((r, i) => (
+    <article class:list={['lp', { flip: i % 2 === 1 }]} style={`--lbl:${labels[i % 3]}`}>
+      <a class="lp-art stop" href={r.link} target={ext(r.link) ? '_blank' : undefined} rel={ext(r.link) ? 'noopener' : undefined} aria-label={`${r.title} on Spotify`}>
+        <span class="lp-disc" aria-hidden="true">
+          <span class="lp-grooves"></span>
+          <span class="lp-label"><img src={r.cover} alt="" loading="lazy" /></span>
+          <span class="lp-hole"></span>
+        </span>
+        <span class="lp-sheen" aria-hidden="true"></span>
+        <span class="lp-sleeve"><img src={r.cover} alt={`${r.title} cover`} loading="lazy" /></span>
+        <span class="lp-sticker" aria-hidden="true">{r.type === 'Album' ? 'LP' : 'EP'}</span>
+      </a>
+      <div class="lp-card card-paper stop" style="--d:.15s">
+        <span class="tape"></span>
+        <span class="label lp-k">{label} · {r.type} · {r.year}</span>
+        <h3 class="title lp-t">{r.title}</h3>
+        {r.credit && <p class="lp-credit">{r.credit}</p>}
+        {r.tracks && r.tracks.length > 0 && (
+          <ol class="lp-tracks">
+            {r.tracks.map((t, n) => (
+              <li><span class="lp-n">{n < Math.ceil(r.tracks!.length / 2) ? 'A' : 'B'}{n < Math.ceil(r.tracks!.length / 2) ? n + 1 : n + 1 - Math.ceil(r.tracks!.length / 2)}</span><span class="lp-tn">{t}</span></li>
+            ))}
+          </ol>
+        )}
+        <a class="btn" href={r.link} target={ext(r.link) ? '_blank' : undefined} rel={ext(r.link) ? 'noopener' : undefined}>
+          <span class="lp-play" aria-hidden="true">▶</span> Listen on Spotify
+        </a>
+        <span class="lp-logo boil" aria-hidden="true"><Logo size="28px" color="var(--red)" /></span>
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .shop { display: grid; gap: clamp(64px, 9vw, 120px); }
+  .lp { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(28px, 4vw, 56px); align-items: center; }
+  .lp.flip { grid-template-columns: 1fr 1.35fr; }
+  .lp.flip .lp-art { order: 2; }
+
+  /* The record + sleeve. The art box is wider than the sleeve so the record can sit half out. */
+  .lp-art { --s: min(380px, 60vw); position: relative; display: block; width: calc(var(--s) * 1.5); max-width: 100%; aspect-ratio: 1.5 / 1; text-decoration: none; justify-self: center; }
+  .lp-sleeve {
+    position: absolute; z-index: 3; left: 0; top: 0; width: calc(100% / 1.5); aspect-ratio: 1; background: var(--paper); padding: 10px;
+    box-shadow: 0 22px 40px -16px rgba(0,0,0,.65), 0 0 0 2px var(--ink);
+  }
+  .lp-sleeve img { width: 100%; height: 100%; object-fit: cover; }
+  .lp-sticker {
+    position: absolute; z-index: 4; left: calc(100% / 1.5 - 70px); top: 14px; width: 54px; height: 54px; border-radius: 50%;
+    background: var(--lbl); color: var(--ink); display: grid; place-items: center; font: 900 1.05rem/1 var(--font-title);
+    border: 2px solid var(--ink); rotate: 12deg; box-shadow: 2px 3px 0 rgba(0,0,0,.25);
+  }
+  .lp-disc {
+    position: absolute; z-index: 2; top: 3%; left: 3%; width: calc(94% / 1.5); aspect-ratio: 1; border-radius: 50%;
+    translate: 0 0; transition: translate .9s var(--spring);
+    box-shadow: 0 16px 30px -10px rgba(0,0,0,.6);
+  }
+  .lp-grooves {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle, transparent 0 31%, #141110 31.5% 33%, transparent 33.5%),
+      repeating-radial-gradient(circle, #191513 0 1.6px, #2b2522 1.6px 3px);
+  }
+  .lp-label { position: absolute; inset: 31%; border-radius: 50%; overflow: hidden; border: 3px solid #141110; }
+  .lp-label img { width: 100%; height: 100%; object-fit: cover; }
+  .lp-hole { position: absolute; left: 50%; top: 50%; width: 4%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #f3eadf; box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
+  /* Light catching the vinyl: it doesn't turn with the record, which is what makes the spin readable */
+  .lp-sheen {
+    position: absolute; z-index: 2; top: 3%; left: 3%; width: calc(94% / 1.5); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.16) 12%, transparent 18% 50%, rgba(255,255,255,.12) 62%, transparent 68%);
+    -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35%); mask: radial-gradient(circle, transparent 0 34%, #000 35%);
+    translate: 0 0; transition: translate .9s var(--spring);
+  }
+  /* Once placed: the record slides half out of the sleeve, then keeps spinning */
+  .lp-art:is(.in, .done) :is(.lp-disc, .lp-sheen) { translate: 46% 0; transition-delay: .5s; }
+  .lp-art:is(.in, .done) .lp-disc { animation: lp-spin 6s linear infinite 1.2s; }
+  .lp-art:hover :is(.lp-disc, .lp-sheen) { translate: 52% -1%; transition-delay: 0s; }
+  .lp-art:hover .lp-disc { animation-duration: 2.2s; }
+  @keyframes lp-spin { to { rotate: 360deg; } }
+  .flip .lp-art { /* record comes out the other side */ }
+  .flip .lp-sleeve, .flip .lp-sticker { left: auto; right: 0; }
+  .flip .lp-sticker { right: calc(100% / 1.5 - 70px); }
+  .flip :is(.lp-disc, .lp-sheen) { left: auto; right: 3%; }
+  .flip .lp-art:is(.in, .done) :is(.lp-disc, .lp-sheen) { translate: -46% 0; }
+  .flip .lp-art:hover :is(.lp-disc, .lp-sheen) { translate: -52% -1%; }
+
+  /* The info card */
+  .lp-card { position: relative; padding: 36px clamp(22px, 3vw, 34px) 30px; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+  .lp-k { color: var(--red); }
+  .lp-t { font-size: clamp(2.4rem, 5vw, 3.6rem); margin: 10px 0 6px; line-height: .95; }
+  .lp-credit { margin: 0 0 10px; color: var(--ink-soft); }
+  .lp-tracks { list-style: none; margin: 16px 0 24px; padding: 0; columns: 2; column-gap: 24px; }
+  .lp-tracks li { display: flex; gap: 10px; break-inside: avoid; padding: 5px 0; border-bottom: 1.5px dashed var(--line); font-size: .95rem; }
+  .lp-n { font: 700 .66rem/1.9 var(--font-body); letter-spacing: .12em; color: var(--red); min-width: 22px; }
+  .lp-tn { font-weight: 600; }
+  .lp-play { font-size: .8em; }
+  .lp-logo { position: absolute; right: 18px; bottom: 16px; }
+
+  @media (max-width: 900px) {
+    .lp, .lp.flip { grid-template-columns: 1fr; }
+    .lp.flip .lp-art { order: 0; }
+    .lp-art { --s: min(300px, 62vw); }
+    .lp-tracks { columns: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lp-art .lp-disc { animation: none !important; } }
+</style>
