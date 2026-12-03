@@ -17,9 +17,9 @@ const up = await getUpcoming();
 const records = releases.filter((r) => !r.credit && r.type !== 'Single');
 const photos = pressPhotos.map((p) => ({ src: `/press/carlos-rising-${p.name}.jpg`, thumb: `/images/press/${p.name}.jpg`, label: p.label }));
 const logos = [
-  { file: '/press/carlos-rising-logo-red.svg', bg: 'var(--paper)', fg: 'var(--red)', label: 'Sign-red on cream' },
-  { file: '/press/carlos-rising-logo-cream.svg', bg: 'var(--ink)', fg: 'var(--cream)', label: 'Cream on ink' },
-  { file: '/press/carlos-rising-logo-cream.svg', bg: 'var(--red)', fg: 'var(--cream)', label: 'Cream on sign-red' },
+  { file: '/press/carlos-rising-logo-red.png', bg: 'var(--paper)', fg: 'var(--red)', label: 'Sign-red on cream' },
+  { file: '/press/carlos-rising-logo-cream.png', bg: 'var(--ink)', fg: 'var(--cream)', label: 'Cream on ink' },
+  { file: '/press/carlos-rising-logo-cream.png', bg: 'var(--red)', fg: 'var(--cream)', label: 'Cream on sign-red' },
 ];
 const swatches = [['Cream', '#F3EADF'], ['Mustard', '#DFA63C'], ['Denim', '#8AB3D1'], ['Sign-red', '#B5452F'], ['Ink', '#2A2522']];
 const contents = [['bio', 'The Biography'], ['listen', 'The Records'], ['videos', 'The Pictures'], ['press', 'The Notices'], ['photos', 'The Photographs'], ['logos', 'The Insignia'], ['live', 'The Live Show'], ['contact', 'The Telegram']];
@@ -199,7 +199,7 @@ const clip = (seed: number) => {
           <a href={l.file} download class="logo-tile stop wiggle" style={`--d:${i * .1}s;background:${l.bg}`}>
             <span class="boil"><Logo size="96px" color={l.fg} /></span>
             <span class="label" style={`color:${l.fg}`}>{l.label}</span>
-            <span class="tag logo-dl" style={`color:${l.fg}`}>SVG ↓</span>
+            <span class="tag logo-dl" style={`color:${l.fg}`}>PNG ↓</span>
           </a>
         ))}
       </div>

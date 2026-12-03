@@ -31,8 +31,9 @@ Small labels are written in **CAPITALS with wide letter spacing** (about 2px), b
 Email clients like Gmail can't load Fraunces or Inter, so emails and signatures use the fallbacks: **Georgia bold** for the name and **Arial** for the rest.
 
 ## Logo
-The house with a guitar inside.
+The house with a guitar inside, as a **hand-printed stamp**: slightly rough edges and a speckled ink texture, like a rubber stamp on paper.
 - **Always one colour.** The guitar outline is see-through, so the background shows through it.
+- Keep the stamp texture wherever possible (use the PNG files). The plain vector (SVG) versions are for cutting, embroidery, screen printing or anywhere texture can't be printed.
 - Approved versions: sign-red on cream, cream on ink, cream on sign-red.
 - Don't stretch it, outline it, add shadows or put it on busy photos.
 
@@ -43,7 +44,8 @@ The house with a guitar inside.
 | Sign-red logo, transparent background | https://carlos-rising-site.carlosrising.workers.dev/brand/logo-red.png |
 | Ink logo, transparent background | https://carlos-rising-site.carlosrising.workers.dev/brand/logo-ink.png |
 | Racing stripes | https://carlos-rising-site.carlosrising.workers.dev/brand/stripes.png |
-| Vector logos (SVG, for print/design apps) | https://carlos-rising-site.carlosrising.workers.dev/press/carlos-rising-logo-red.svg (also `-cream.svg`, `-ink.svg`) |
+| Large textured logos, transparent (1200px tall, for print/design) | https://carlos-rising-site.carlosrising.workers.dev/press/carlos-rising-logo-red.png (also `-cream.png`, `-ink.png`) |
+| Plain vector logos, no texture (SVG) | https://carlos-rising-site.carlosrising.workers.dev/press/carlos-rising-logo-red.svg (also `-cream.svg`, `-ink.svg`) |
 
 The PNGs are 192×192 pixels (the stripes are 480×36): show them at a third of that size (64×64, or 160×12 for the stripes) so they stay sharp on phones.
 
