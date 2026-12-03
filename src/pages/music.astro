@@ -7,13 +7,15 @@ import RecordShop from '../components/RecordShop.astro';
 import TapeDeck from '../components/TapeDeck.astro';
 import BackstagePass from '../components/BackstagePass.astro';
 import RetroTV from '../components/RetroTV.astro';
+import Clapper from '../components/Clapper.astro';
+import Countdown from '../components/Countdown.astro';
 import { releases, spotifyEmbed, socials } from '../site.config';
 const records = releases.filter((r) => !r.credit && r.type !== 'Single');
 const singles = releases.filter((r) => !r.credit && r.type === 'Single');
 const features = releases.filter((r) => r.credit);
 const platforms = [['Spotify', socials.spotify], ['Apple Music', socials.appleMusic], ['Bandcamp', socials.bandcamp], ['YouTube', socials.youtube]].filter(([, u]) => u);
 ---
-<Base title="Music" description="The full Carlos Rising catalog: albums, EPs, singles, features and videos." end="var(--ink)">
+<Base title="Music" description="The full Carlos Rising catalog: albums, EPs, singles, features and videos." end={features.length ? 'var(--denim)' : singles.length ? 'var(--cream-deep)' : 'var(--ink)'}>
   <PageHero no="Side A" kicker="The Record Shop" title="Music" sub="The full catalog. Stream it, or come hear it in someone's living room." seed={4}>
     {platforms.length > 0 && <div class="btn-row center" style="margin-top:32px">{platforms.map(([n, u]) => <a class="btn paper" href={u} target="_blank" rel="noopener">{n}</a>)}</div>}
   </PageHero>
@@ -32,9 +34,20 @@ const platforms = [['Spotify', socials.spotify], ['Apple Music', socials.appleMu
     </div>
   </section>
 
+  <!-- Videos right after the records: the retro TV on a running film strip -->
+  <Torn from="var(--red)" to="#2a2522" seed={17} flip />
+  <section class="section bg-ink filmstrip">
+    <span class="film-scratches" aria-hidden="true"></span>
+    <div class="wrap">
+      <Clapper title="Carlos Vision" scene="Side B · Videos" take="02" roll="B" />
+      <Countdown caption="Pick a channel" />
+      <RetroTV />
+    </div>
+  </section>
+
   <!-- Singles: the tape deck -->
   {singles.length > 0 && <>
-    <Torn from="var(--red)" to="var(--cream-deep)" seed={13} flip />
+    <Torn from="var(--ink)" to="var(--cream-deep)" seed={13} />
     <section class="section bg-deep">
       <div class="wrap">
         <Chapter kicker="The Tape Deck" title="Singles" sub="Hover a tape to roll it." seed={14} />
@@ -45,7 +58,7 @@ const platforms = [['Spotify', socials.spotify], ['Apple Music', socials.appleMu
 
   <!-- Features: backstage passes -->
   {features.length > 0 && <>
-    <Torn from="var(--cream-deep)" to="var(--denim)" seed={15} />
+    <Torn from={singles.length ? 'var(--cream-deep)' : 'var(--ink)'} to="var(--denim)" seed={15} flip />
     <section class="section bg-denim">
       <div class="wrap">
         <Chapter kicker="Backstage" title="Featured On" sub="Guest spots on friends' records." seed={16} />
@@ -53,15 +66,6 @@ const platforms = [['Spotify', socials.spotify], ['Apple Music', socials.appleMu
       </div>
     </section>
   </>}
-
-  <!-- Videos: the retro TV -->
-  <Torn from={features.length ? 'var(--denim)' : 'var(--cream-deep)'} to="var(--ink)" seed={17} flip />
-  <section class="section bg-ink">
-    <div class="wrap">
-      <Chapter kicker="Side B" title="Carlos Vision" sub="Every video in one set. Pick a channel." seed={18} />
-      <RetroTV />
-    </div>
-  </section>
 </Base>
 <style>
   .player { max-width: 760px; margin: clamp(56px, 7vw, 88px) auto 0; }

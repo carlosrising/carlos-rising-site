@@ -1,0 +1,66 @@
+---
+// Old film leader: a circle with crosshairs, a sweeping hand and big numbers counting 5…1, then a
+// "Roll film" card. Plays once when it scrolls into view. Decorative (hidden from screen readers).
+interface Props { caption?: string }
+const { caption = 'Now showing' } = Astro.props;
+---
+<div class="leader stop" aria-hidden="true">
+  <div class="ld-frame">
+    <span class="ld-ring"></span><span class="ld-ring r2"></span>
+    <span class="ld-cross h"></span><span class="ld-cross v"></span>
+    <span class="ld-sweep"></span>
+    <span class="ld-nums"><i>5</i><i>4</i><i>3</i><i>2</i><i>1</i></span>
+    <span class="ld-go title">{caption}</span>
+    <span class="ld-scratch"></span>
+  </div>
+  <span class="ld-sprockets l"></span><span class="ld-sprockets r"></span>
+</div>
+
+<style>
+  .leader { position: relative; width: min(100%, 340px); margin: 0 auto clamp(36px, 5vw, 56px); padding: 0 30px; }
+  .ld-frame {
+    position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 2px solid #111;
+    background: #cfc6b8; background-image: radial-gradient(ellipse at center, #e9e1d5 0 40%, #a89d8d 100%), var(--noise); background-size: auto, 160px; background-blend-mode: multiply;
+  }
+  .ld-ring { position: absolute; left: 50%; top: 50%; width: 70%; aspect-ratio: 1; translate: -50% -50%; border: 3px solid #2a2522; border-radius: 50%; }
+  .ld-ring.r2 { width: 54%; border-width: 2px; }
+  .ld-cross { position: absolute; background: #2a2522; }
+  .ld-cross.h { left: 0; right: 0; top: 50%; height: 2px; }
+  .ld-cross.v { top: 0; bottom: 0; left: 50%; width: 2px; }
+  /* the sweeping hand: one turn per number */
+  .ld-sweep { position: absolute; left: 50%; top: 50%; width: 140%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: conic-gradient(rgba(42,37,34,.45) 0 var(--sw, 0deg), transparent var(--sw, 0deg)); }
+  .ld-nums { position: absolute; inset: 0; display: grid; place-items: center; }
+  .ld-nums i { grid-area: 1 / 1; font: 900 clamp(4rem, 14vw, 6rem)/1 var(--font-title); font-style: normal; color: #1b1715; opacity: 0; }
+  .ld-go {
+    position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-size: clamp(1.4rem, 5vw, 1.9rem); font-style: italic;
+    background: #1b1715; color: #f3eadf; opacity: 0;
+  }
+  .ld-scratch { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 0 22%, rgba(255,255,255,.5) 22.3%, transparent 22.6% 71%, rgba(0,0,0,.35) 71.2%, transparent 71.5%); opacity: 0; }
+  .ld-sprockets { position: absolute; top: 0; bottom: 0; width: 22px; background: #1b1715; border-radius: 3px; }
+  .ld-sprockets::before { content: ''; position: absolute; inset: 4px 5px; background: repeating-linear-gradient(transparent 0 6px, #e9e1d5 6px 16px, transparent 16px 22px); border-radius: 2px; }
+  .ld-sprockets.l { left: 0; } .ld-sprockets.r { right: 0; }
+
+  /* Count down at film speed: each number holds ~0.55s while the hand sweeps a full turn */
+  @property --sw { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .leader:is(.in, .done) .ld-sweep { animation: ld-sweep .55s linear 5 .5s; }
+  @keyframes ld-sweep { from { --sw: 0deg; } to { --sw: 360deg; } }
+  .leader:is(.in, .done) .ld-nums i { animation: ld-num .55s linear forwards; }
+  .ld-nums i:nth-child(1) { animation-delay: .5s !important; }
+  .ld-nums i:nth-child(2) { animation-delay: 1.05s !important; }
+  .ld-nums i:nth-child(3) { animation-delay: 1.6s !important; }
+  .ld-nums i:nth-child(4) { animation-delay: 2.15s !important; }
+  .ld-nums i:nth-child(5) { animation-delay: 2.7s !important; }
+  @keyframes ld-num { 0%, 98% { opacity: 1; } 100% { opacity: 0; } }
+  .leader:is(.in, .done) .ld-go { animation: ld-go .4s steps(2, end) 3.25s forwards; }
+  @keyframes ld-go { from { opacity: 0; } to { opacity: 1; } }
+  /* old-film flicker and scratches the whole time */
+  .leader:is(.in, .done) .ld-frame { animation: ld-flicker .25s steps(1, end) infinite; }
+  .leader:is(.in, .done) .ld-scratch { animation: ld-scratch .5s steps(1, end) infinite; }
+  @keyframes ld-flicker { 0% { filter: brightness(1); } 30% { filter: brightness(.9); } 60% { filter: brightness(1.06); } }
+  @keyframes ld-scratch { 0% { opacity: .9; translate: 0 0; } 40% { opacity: 0; } 70% { opacity: .6; translate: 18px 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .leader .ld-frame, .leader .ld-scratch, .leader .ld-sweep { animation: none !important; }
+    .leader .ld-nums i { animation: none !important; }
+    .leader .ld-go { opacity: 1; animation: none !important; }
+  }
+</style>

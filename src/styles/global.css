@@ -104,6 +104,30 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .bg-ink .lede, .bg-red .lede { color: inherit; opacity: .85; }
 .muted { color: var(--ink-soft); }
 
+/* ── Old film: sprocket-hole strips down both sides of a section, running slowly like film
+   through a projector, plus flickering scratches over it. <section class="... filmstrip"> ── */
+.filmstrip { position: relative; overflow: hidden; }
+.filmstrip::before, .filmstrip::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 34px; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 9px, rgba(243,234,223,.85) 9px 23px, transparent 23px 34px) center / 16px 100% no-repeat, #141110;
+  border-inline: 2px solid rgba(243,234,223,.18);
+  animation: film-run 6s linear infinite;
+}
+.filmstrip::before { left: 0; } .filmstrip::after { right: 0; animation-direction: reverse; }
+@keyframes film-run { from { background-position: center 0, 0 0; } to { background-position: center 340px, 0 0; } }
+.filmstrip > .wrap { position: relative; z-index: 2; padding-inline: max(var(--gutter), 52px); }
+.filmstrip .film-scratches {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .5;
+  background: linear-gradient(90deg, transparent 0 18%, rgba(255,255,255,.18) 18.1%, transparent 18.25% 63%, rgba(255,255,255,.12) 63.1%, transparent 63.2% 84%, rgba(0,0,0,.25) 84.1%, transparent 84.3%);
+  animation: film-scratch .45s steps(1, end) infinite;
+}
+@keyframes film-scratch { 0% { translate: 0 0; opacity: .5; } 33% { translate: -9% 0; opacity: .2; } 66% { translate: 6% 0; opacity: .45; } }
+@media (max-width: 640px) {
+  .filmstrip::before, .filmstrip::after { width: 18px; background-size: 9px 100%, auto; }
+  .filmstrip > .wrap { padding-inline: max(var(--gutter), 30px); }
+}
+@media (prefers-reduced-motion: reduce) { .filmstrip::before, .filmstrip::after, .filmstrip .film-scratches { animation: none; } }
+
 /* ── Racing stripes ── */
 .stripes { display: grid; gap: 5px; width: 120px; }
 .stripes span { display: block; height: 9px; }
