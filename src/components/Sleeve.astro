@@ -1,14 +1,15 @@
 ---
 // Record sleeve; hover and the vinyl slides out, frame by frame.
 import Logo from './Logo.astro';
-interface Props { title: string; type: string; year: string; cover: string; link: string; i?: number }
-const { title, type, year, cover, link, i = 0 } = Astro.props;
+interface Props { title: string; type: string; year: string; cover: string; link: string; credit?: string; i?: number }
+const { title, type, year, cover, link, credit, i = 0 } = Astro.props;
+const external = /^https?:/.test(link);
 const labels = ['var(--red)', 'var(--mustard)', 'var(--denim)'];
 ---
-<a class:list={['sleeve stop', i % 2 ? 'tilt-r2' : 'tilt-l2']} href={link} style={`--d:${i * 0.12}s;--lbl:${labels[i % 3]}`}>
+<a class:list={['sleeve stop', i % 2 ? 'tilt-r2' : 'tilt-l2']} href={link} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} aria-label={`${title} on Spotify`} style={`--d:${(i % 4) * 0.1}s;--lbl:${labels[i % 3]}`}>
   <span class="disc" aria-hidden="true"><span class="disc-lbl"><Logo size="38%" color="var(--ink)" /></span></span>
   <span class="cover"><img src={cover} alt={`${title} cover`} loading="lazy" /></span>
-  <span class="cap"><span class="label">{type} · {year}</span><span class="title">{title}</span></span>
+  <span class="cap"><span class="label">{type} · {year}</span><span class="title">{title}</span>{credit && <span class="credit">{credit}</span>}</span>
 </a>
 <style>
   .sleeve { position: relative; display: grid; width: min(76vw, 220px); text-decoration: none; color: inherit; }
@@ -27,5 +28,6 @@ const labels = ['var(--red)', 'var(--mustard)', 'var(--denim)'];
   .cap { display: grid; justify-items: center; gap: 6px; padding-top: 20px; text-align: center; }
   .cap .label { color: var(--mustard); }
   .cap .title { font-size: 1.7rem; margin: 0; }
+  .credit { font-size: .82rem; opacity: .75; margin-top: -2px; }
   @media (max-width: 640px) { .sleeve:hover .disc { transform: translateX(22%) rotate(90deg); } }
 </style>

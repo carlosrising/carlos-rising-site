@@ -71,7 +71,10 @@ const nextCard = nextCardHtml(next);
     <div class="wrap">
       <Chapter n={1} title="The Music" sub="Pull a record off the shelf." seed={21} />
       <div class="sleeves">
-        {releases.map((r, i) => <Sleeve {...r} i={i} />)}
+        {releases.slice(0, 4).map((r, i) => <Sleeve {...r} i={i} />)}
+      </div>
+      <div class="btn-row center disco-more">
+        <a class="btn paper" href="/music">Full discography ({releases.length})</a>
       </div>
       <div class="player stop">
         {spotifyEmbed
@@ -188,6 +191,7 @@ const nextCard = nextCardHtml(next);
 
   /* MUSIC */
   .sleeves { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(36px, 4vw, 56px); margin-bottom: 64px; }
+  .disco-more { margin: -20px 0 56px; }
   .player { max-width: 760px; margin: 0 auto; }
   .player iframe { width: 100%; border: 0; border-radius: 12px; }
 

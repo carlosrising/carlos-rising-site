@@ -114,7 +114,8 @@ const clip = (seed: number) => {
   <section id="listen" class="section bg-ink">
     <div class="wrap">
       <Chapter kicker="Part II" title="The Music" seed={24} />
-      <div class="sleeves">{releases.map((r, i) => <Sleeve {...r} i={i} />)}</div>
+      <div class="sleeves">{releases.slice(0, 4).map((r, i) => <Sleeve {...r} i={i} />)}</div>
+      <div class="btn-row center" style="margin:-24px 0 48px"><a class="btn paper" href="/music">Full discography ({releases.length} releases)</a></div>
       {albumLinks.length > 0 && (
         <div class="album-links">
           <span class="label">Stream “{releases[0]?.title}” on</span>

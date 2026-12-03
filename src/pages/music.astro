@@ -5,6 +5,11 @@ import Torn from '../components/Torn.astro';
 import Chapter from '../components/Chapter.astro';
 import Sleeve from '../components/Sleeve.astro';
 import { releases, videos, spotifyEmbed, socials } from '../site.config';
+const groups = [
+  { label: 'Albums & EPs', items: releases.filter((r) => !r.credit && r.type !== 'Single') },
+  { label: 'Singles', items: releases.filter((r) => !r.credit && r.type === 'Single') },
+  { label: 'Featured on', items: releases.filter((r) => r.credit) },
+];
 const platforms = [['Spotify', socials.spotify], ['Apple Music', socials.appleMusic], ['Bandcamp', socials.bandcamp], ['YouTube', socials.youtube]].filter(([, u]) => u);
 ---
 <Base title="Music" description="Listen to Carlos Rising." end={videos.length ? 'var(--cream)' : 'var(--ink)'}>
@@ -15,7 +20,12 @@ const platforms = [['Spotify', socials.spotify], ['Apple Music', socials.appleMu
   <section class="section bg-ink">
     <div class="wrap">
       <Chapter kicker="Now Spinning" title="All Releases" sub="Hover a sleeve to pull the record out." seed={12} />
-      <div class="sleeves">{releases.map((r, i) => <Sleeve {...r} i={i} />)}</div>
+      {groups.filter((g) => g.items.length).map((g) => (
+        <div class="shelf">
+          <h3 class="shelf-t"><span class="label">{g.label}</span></h3>
+          <div class="sleeves">{g.items.map((r, i) => <Sleeve {...r} i={i} />)}</div>
+        </div>
+      ))}
       <div class="player">
         {spotifyEmbed
           ? <iframe src={`https://open.spotify.com/embed/${spotifyEmbed}?utm_source=generator&theme=0`} height="452" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Listen on Spotify"></iframe>
@@ -32,6 +42,9 @@ const platforms = [['Spotify', socials.spotify], ['Apple Music', socials.appleMu
   </>}
 </Base>
 <style>
+  .shelf { margin-bottom: 24px; }
+  .shelf-t { text-align: center; margin: 0 0 36px; }
+  .shelf-t .label { color: var(--mustard); border-block: 2px solid currentColor; padding: 8px 14px 7px; }
   .sleeves { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(36px, 4vw, 56px); margin-bottom: 64px; }
   .player { max-width: 760px; margin: 0 auto; }
   .player iframe { width: 100%; border: 0; border-radius: 12px; }
