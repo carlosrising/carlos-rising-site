@@ -8,7 +8,6 @@ import Chapter from '../components/Chapter.astro';
 import Cut from '../components/Cut.astro';
 import RecordShop from '../components/RecordShop.astro';
 import RetroTV from '../components/RetroTV.astro';
-import Clapper from '../components/Clapper.astro';
 import { site, bio, stats, press, releases, videos, spotifyEmbed, epkExtras, albumLinks, articles, pressPhotos } from '../site.config';
 import { rng, roman } from '../lib';
 import { getUpcoming } from '../shows';
@@ -34,7 +33,7 @@ const clip = (seed: number) => {
   return `polygon(${p.join(',')})`;
 };
 ---
-<Base title="EPK" description={`Electronic press kit for ${site.name}: bio, music, photos, logos and booking contact.`} end="var(--cream)">
+<Base title="EPK" description={`Electronic press kit for ${site.name}: bio, music, photos, logos and booking contact.`} end="var(--cream)" still>
 
   <!-- ═════ COVER ═════ -->
   <section class="cover bg-red">
@@ -116,7 +115,7 @@ const clip = (seed: number) => {
   <Torn from="var(--cream)" to="var(--red)" seed={22} flip />
   <section id="listen" class="section bg-red bg-sunburst">
     <div class="wrap">
-      <Clapper title="The Records" scene="Part II · Albums & EPs" take="01" roll="A" />
+      <Chapter kicker="Part II" title="The Records" seed={24} />
       <RecordShop releases={records} label="Record" />
       {albumLinks.length > 0 && (
         <div class="album-links">
@@ -133,8 +132,7 @@ const clip = (seed: number) => {
     </div>
   </section>
   <Torn from="var(--red)" to="#2a2522" seed={23} />
-  <section id="videos" class="section bg-ink filmstrip">
-    <span class="film-scratches" aria-hidden="true"></span>
+  <section id="videos" class="section bg-ink">
     <div class="wrap">
       <RetroTV />
     </div>

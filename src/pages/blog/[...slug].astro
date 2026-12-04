@@ -22,7 +22,7 @@ const signed = /carlos( rising)?\W*$/i.test((post.body ?? '').trim());
       {post.data.excerpt && <p class="lede">{post.data.excerpt}</p>}
     </header>
     {post.data.cover && (
-      <div class="wrap"><figure class="cover stop tilt-l2"><span class="tape"></span><img src={post.data.cover} alt="" /></figure></div>
+      <div class="wrap"><figure class="cover stop cutin tilt-l2"><span class="tape"></span><img src={post.data.cover} alt="" /></figure></div>
     )}
     <div class="wrap"><div class="letter card-paper"><div class="prose"><Content /></div>{!signed && <p class="sig title">— Carlos</p>}</div></div>
   </article>

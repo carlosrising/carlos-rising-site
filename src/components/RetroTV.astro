@@ -130,6 +130,7 @@ const first = list[0];
     .guide { max-height: 420px; }
   }
   @media (prefers-reduced-motion: reduce) { .tuning .tv-static { animation: none; } }
+  :global(.still) .tv-static { display: none; }
 </style>
 
 <script>
@@ -167,12 +168,13 @@ const first = list[0];
       b.scrollIntoView({ block: 'nearest' });
       osd.textContent = `CH ${String(cur + 1).padStart(2, '0')}`;
       now.textContent = b.dataset.title || '';
+      const wait = document.documentElement.classList.contains('still') ? 0 : 320;
       screen.classList.add('tuning');
       setTimeout(() => {
         if (play) embed(`https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&rel=0`);
         else poster(b.dataset.id!, b.dataset.title || '');
-        setTimeout(() => screen.classList.remove('tuning'), 260);
-      }, 320);
+        setTimeout(() => screen.classList.remove('tuning'), wait ? 260 : 0);
+      }, wait);
     };
     chans.forEach((b, i) => b.addEventListener('click', () => tune(i, true)));
     set.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((k) => k.addEventListener('click', () => tune(cur + Number(k.dataset.step), !!screen.querySelector('iframe'))));

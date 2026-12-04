@@ -8,9 +8,9 @@ const poly = (side: 'l' | 'r', shift = 0) => {
   return side === 'l' ? `polygon(0% 0%, ${edge}, 0% 100%)` : `polygon(100% 0%, ${edge}, 100% 100%)`;
 };
 ---
-<div id="intro" aria-hidden="true">
+<div id="intro" role="dialog" aria-modal="true" aria-label="Welcome to Carlos Rising">
   {(['l', 'r'] as const).map((side) => (
-    <div class={`half ${side}`}>
+    <div class={`half ${side}`} aria-hidden="true">
       <div class="fibre" style={`clip-path:${poly(side, side === 'l' ? .55 : -.55)}`}></div>
       <div class="face" style={`clip-path:${poly(side)}`}>
         <div class="i-stage">
@@ -26,10 +26,10 @@ const poly = (side: 'l' | 'r', shift = 0) => {
       </div>
     </div>
   ))}
-  <button class="i-tear" type="button"><span>✂</span> Tear here</button>
+  <button class="i-tear" type="button" aria-label="Tear here to enter the site"><span aria-hidden="true">✂</span> Tear here</button>
 </div>
 <style>
-  #intro { position: fixed; inset: 0; z-index: 1100; cursor: pointer; }
+  #intro { position: fixed; inset: 0; z-index: 1100; }
   :global(html.intro-seen) #intro, :global(html.no-intro) #intro { display: none; }
   .half { position: absolute; inset: 0; filter: drop-shadow(0 0 10px rgba(0,0,0,.35)); will-change: transform; }
   .fibre { position: absolute; inset: 0; background: #FFF9F0; }
@@ -49,10 +49,12 @@ const poly = (side: 'l' | 'r', shift = 0) => {
   .i-sub { color: var(--red); }
   .i-tear {
     position: absolute; left: 50%; bottom: 28px; translate: -50% 0; background: var(--cream); color: var(--ink);
-    border: 2px dashed var(--ink); padding: 10px 16px 9px; font: 700 .7rem/1 var(--font-body); letter-spacing: .22em; text-transform: uppercase; cursor: pointer;
+    border: 2px dashed var(--ink); padding: 14px 22px 13px; font: 700 .8rem/1 var(--font-body); letter-spacing: .22em; text-transform: uppercase; cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink); bottom: max(28px, env(safe-area-inset-bottom));
     animation: nudge 2.2s ease-in-out infinite;
   }
-  .i-tear span { display: inline-block; font-size: 1rem; margin-right: 4px; }
+  .i-tear span { display: inline-block; font-size: 1.1rem; margin-right: 6px; }
+  .i-tear:hover, .i-tear:focus-visible { background: var(--mustard); }
   @keyframes nudge { 0%, 100% { rotate: -2.5deg; translate: -50% 0; } 50% { rotate: 2.5deg; translate: -50% -4px; } }
 
   #intro.tearing .i-tear { display: none; }
@@ -92,8 +94,9 @@ const poly = (side: 'l' | 'r', shift = 0) => {
       window.dispatchEvent(new Event('intro:torn'));
       setTimeout(() => el.remove(), 1600);
     };
-    el.addEventListener('click', tear);
-    window.addEventListener('keydown', tear, { once: true });
-    setTimeout(tear, 2600);
+    // The site stays closed until the visitor tears it open with the button (no auto-tear).
+    const btn = el.querySelector<HTMLButtonElement>('.i-tear')!;
+    btn.addEventListener('click', tear);
+    btn.focus({ preventScroll: true });
   }
 </script>

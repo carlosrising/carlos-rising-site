@@ -36,7 +36,7 @@ const nextCard = nextCardHtml(next);
       <div class="hero-row">
         <a class="hcard stop tilt-l" style="--d:.5s" href={nextCard.href} data-live="next-card" data-sig={sigOf(upcoming.slice(0, 1))}><Fragment set:html={nextCard.inner} /></a>
 
-        <div class="stamp stop" style="--d:.3s">
+        <div class="stamp stop cutin jitter" style="--d:.3s">
           <img src="/images/carlos-wall.jpg" alt="Carlos Rising sitting against a red brick wall" fetchpriority="high" />
           <span class="stamp-val">25¢</span>
           <span class="postmark" aria-hidden="true">
@@ -89,7 +89,7 @@ const nextCard = nextCardHtml(next);
     <div class="wrap">
       <Chapter n={2} title="The Songwriter" seed={33} />
       <div class="about">
-        <div class="portrait stop" style="--d:.1s">
+        <div class="portrait stop cutin" style="--d:.1s">
           <img src="/images/carlos-portrait.jpg" alt="Portrait of Carlos Rising" loading="lazy" />
           <span class="boil badge"><Logo size="56px" color="var(--cream)" /></span>
         </div>
@@ -127,7 +127,7 @@ const nextCard = nextCardHtml(next);
     <div class="wrap">
       <Chapter n={4} title="Your Place or Mine" seed={57} />
       <div class="duo">
-        <a class="poster bg-red stop tilt-l2 wiggle" href="/contact?subject=Host a house show">
+        <a class="poster bg-red stop jitter tilt-l2 wiggle" href="/contact?subject=Host a house show">
           <span class="label">Wanted</span>
           <span class="title poster-t">Living<br />Rooms</span>
           <span class="rule"><i></i></span>
@@ -135,7 +135,7 @@ const nextCard = nextCardHtml(next);
           <span class="boil"><Logo size="54px" color="var(--cream)" /></span>
           <span class="btn paper">Host a show</span>
         </a>
-        <figure class="polaroid stop tilt-r wiggle" style="--d:.15s">
+        <figure class="polaroid stop cutin tilt-r wiggle" style="--d:.15s">
           <span class="tape denim"></span>
           <img src="/images/house-show-tee.jpg" alt="Cream House Show Tour ringer tee with sign-red print" loading="lazy" />
           <figcaption><span class="title">The Tour Tee</span><span class="label">At the merch table, every show</span></figcaption>

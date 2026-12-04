@@ -6,14 +6,14 @@ import Intro from '../components/Intro.astro';
 import RsvpDialog from '../components/RsvpDialog.astro';
 import { site, design, shows as manualShows } from '../site.config';
 import { mailbox } from '../shows';
-interface Props { title?: string; description?: string; image?: string; intro?: boolean; end?: string; bare?: boolean }
-const { title, description = site.description, image = '/images/carlos-wall.jpg', intro = false, end, bare = false } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; intro?: boolean; end?: string; bare?: boolean; still?: boolean }
+const { title, description = site.description, image = '/images/carlos-wall.jpg', intro = false, end, bare = false, still = false } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, site.url);
 const ogImage = new URL(image, site.url);
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" class:list={[{ still }]}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -63,14 +63,23 @@ const ogImage = new URL(image, site.url);
     // Stop-motion entrances: elements get placed when they scroll into view.
     // Pictures inside blog posts land and cut in like the rest of the paper
     document.querySelectorAll('.prose img').forEach((img, i) => { img.classList.add('stop', i % 2 ? 'tilt-r2' : 'tilt-l2'); });
+    const still = document.documentElement.classList.contains('still');
     const start = () => {
+      // Still pages (the EPK): everything is simply in place, nothing animates
+      if (still) { document.querySelectorAll('.stop').forEach((el) => el.classList.add('in', 'done')); return; }
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       }), { rootMargin: '0px 0px -10% 0px' });
       document.querySelectorAll('.stop').forEach((el) => io.observe(el));
       // Shows redrawn live (live-shows.ts): observe the new ticket stubs too
       window.addEventListener('live:shows', () => document.querySelectorAll('.stop:not(.in)').forEach((el) => io.observe(el)));
-      document.addEventListener('animationend', (e) => { const t = e.target as HTMLElement; if (e.animationName === 'placed' && t.classList.contains('stop')) t.classList.add('done'); });
+      // Mark a piece as settled when its last entrance animation ends (then hovers can't replay it)
+      document.addEventListener('animationend', (e) => {
+        const t = e.target as HTMLElement, n = e.animationName;
+        if (!t.classList.contains('stop')) return;
+        const cut = t.classList.contains('cutin'), jit = t.classList.contains('jitter');
+        if (n === 'placed' || (n === 'settle' && !cut) || (n === 'cutin' && !jit)) t.classList.add('done');
+      });
     };
     const waiting = document.getElementById('intro') && !document.documentElement.matches('.intro-seen, .no-intro');
     if (waiting) window.addEventListener('intro:torn', () => setTimeout(start, 350), { once: true }); else start();
