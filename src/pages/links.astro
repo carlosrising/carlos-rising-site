@@ -67,7 +67,7 @@ const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
       <nav class="btns" aria-label="Links">
         {links.buttons.map((b, i) => (
           <a class:list={['lnk stop', `s-${b.style}`]} href={b.url} target={ext(b.url) ? '_blank' : undefined} rel={ext(b.url) ? 'noopener' : undefined}
-             style={`--d:${.3 + i * .06}s;--r:${tilts[i % tilts.length]}`}>
+             style={`--d:${.12 + i * .04}s;--r:${tilts[i % tilts.length]}`}>
             <span class="lnk-txt"><span class="lnk-l">{b.label}</span>{b.sub && <span class="lnk-s">{b.sub}</span>}</span>
             <span class="lnk-arr" aria-hidden="true">{ext(b.url) ? '↗' : '→'}</span>
           </a>
@@ -147,7 +147,7 @@ const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
   :global(.tix-m) { font-size: .82rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   :global(.tix-stub) {
     display: grid; place-items: center; background: var(--red); color: var(--cream); border: 2px solid var(--ink); border-left: 2.5px dashed var(--ink);
-    transform-origin: 0 100%; transition: transform .55s var(--spring);
+    transform-origin: 0 100%; transition: transform .4s var(--spring);
     -webkit-mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
             mask: radial-gradient(circle 9px at 0 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
   }
@@ -158,7 +158,7 @@ const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
   .np { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; padding: 14px; background: var(--ink); color: var(--cream); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--mustard); }
   .np-cover { position: relative; display: block; width: 96px; height: 96px; }
   .np-cover img { position: relative; z-index: 1; width: 96px; height: 96px; object-fit: cover; border: 4px solid var(--paper); }
-  .np-disc { position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle, var(--red) 0 17%, #1b1715 18% 20%, transparent 21%), repeating-radial-gradient(circle, #1b1715 0 2px, #3a332f 2px 3px); transform: translateX(22%); transition: transform .8s var(--spring); }
+  .np-disc { position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle, var(--red) 0 17%, #1b1715 18% 20%, transparent 21%), repeating-radial-gradient(circle, #1b1715 0 2px, #3a332f 2px 3px); transform: translateX(22%); transition: transform .55s var(--spring); }
   .np:hover .np-disc { transform: translateX(46%) rotate(120deg); }
   .np-info { display: grid; gap: 2px; min-width: 0; }
   .np-k { color: var(--mustard); font-size: .58rem; }

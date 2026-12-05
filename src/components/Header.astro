@@ -42,7 +42,7 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
 
   .curtain[hidden] { display: none; }
   .curtain { position: fixed; inset: 0; z-index: 990; padding: 120px var(--gutter) 40px; display: grid; align-content: start; justify-items: center; gap: 32px; }
-  .curtain:not([hidden]) { animation: drop-curtain .6s var(--soft); }
+  .curtain:not([hidden]) { animation: drop-curtain .35s var(--soft); }
   @keyframes drop-curtain { from { transform: translateY(-100%); } }
   .c-nav { display: grid; justify-items: center; gap: 6px; }
   .c-nav a { font: 900 clamp(2.4rem, 11vw, 3.4rem)/1.15 var(--font-title); text-decoration: none; letter-spacing: -.02em; }

@@ -12,7 +12,7 @@ import RecordShop from '../components/RecordShop.astro';
 import RetroTV from '../components/RetroTV.astro';
 import Postcard from '../components/Postcard.astro';
 import { getCollection } from 'astro:content';
-import { site, bio, releases, videos, spotifyEmbed } from '../site.config';
+import { site, bio, releases } from '../site.config';
 import { getUpcoming } from '../shows';
 
 const upcoming = await getUpcoming();
@@ -74,11 +74,6 @@ const nextCard = nextCardHtml(next);
       <RecordShop releases={releases.filter((r) => r.type === 'Album' && !r.credit).slice(0, 1)} label="Out now" />
       <div class="btn-row center disco-more">
         <a class="btn paper" href="/music">The full catalog ({releases.length} releases)</a>
-      </div>
-      <div class="player stop">
-        {spotifyEmbed
-          ? <iframe src={`https://open.spotify.com/embed/${spotifyEmbed}?utm_source=generator&theme=0`} height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Listen on Spotify"></iframe>
-          : <div class="placeholder">Add your Spotify link in <code>src/site.config.ts</code> → <code>spotifyEmbed</code> and the player appears here.</div>}
       </div>
     </div>
   </section>

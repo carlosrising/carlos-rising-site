@@ -63,7 +63,7 @@ const labels = ['var(--mustard)', 'var(--denim)', 'var(--red)'];
   }
   .lp-disc {
     position: absolute; z-index: 2; top: 3%; left: 3%; width: calc(94% / 1.5); aspect-ratio: 1; border-radius: 50%;
-    translate: 0 0; transition: translate .9s var(--spring);
+    translate: 0 0; transition: translate .55s var(--spring);
     box-shadow: 0 16px 30px -10px rgba(0,0,0,.6);
   }
   .lp-grooves {
@@ -79,13 +79,14 @@ const labels = ['var(--mustard)', 'var(--denim)', 'var(--red)'];
     position: absolute; z-index: 2; top: 3%; left: 3%; width: calc(94% / 1.5); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
     background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.16) 12%, transparent 18% 50%, rgba(255,255,255,.12) 62%, transparent 68%);
     -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35%); mask: radial-gradient(circle, transparent 0 34%, #000 35%);
-    translate: 0 0; transition: translate .9s var(--spring);
+    translate: 0 0; transition: translate .55s var(--spring);
   }
   /* Once placed: the record slides half out of the sleeve, then keeps spinning */
-  .lp-art:is(.in, .done) :is(.lp-disc, .lp-sheen) { translate: 46% 0; transition-delay: .5s; }
-  .lp-art:is(.in, .done) .lp-disc { animation: lp-spin 6s linear infinite 1.2s; }
+  .lp-art:is(.in, .done) :is(.lp-disc, .lp-sheen) { translate: 46% 0; transition-delay: .2s; }
+  /* 33⅓ rpm: one turn every 1.8s, like a real record */
+  .lp-art:is(.in, .done) .lp-disc { animation: lp-spin 1.8s linear infinite .6s; }
   .lp-art:hover :is(.lp-disc, .lp-sheen) { translate: 52% -1%; transition-delay: 0s; }
-  .lp-art:hover .lp-disc { animation-duration: 2.2s; }
+  .lp-art:hover .lp-disc { animation-duration: 1.33s; } /* 45 rpm on hover */
   @keyframes lp-spin { to { rotate: 360deg; } }
   .flip .lp-art { /* record comes out the other side */ }
   .flip .lp-sleeve, .flip .lp-sticker { left: auto; right: 0; }

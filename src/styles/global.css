@@ -246,15 +246,15 @@ p { margin: 0 0 1em; text-wrap: pretty; }
    - .jitter  a gentle "hand" wobble while it lands (an animator nudging paper between shots)
    - .cutin   the picture appears in choppy strips with a torn edge, like it's being cut out of paper */
 .stop { opacity: 0; }
-.stop.in { animation: settle .6s steps(6, end) forwards; animation-delay: var(--d, 0s); }
+.stop.in { animation: settle .32s steps(4, end) forwards; animation-delay: calc(var(--d, 0s) * .5); }
 @keyframes settle {
-  0%   { opacity: 0; transform: translate(0, 14px) rotate(calc(var(--r, 0deg) - 1deg)); }
-  20%  { opacity: 1; }
+  0%   { opacity: 0; transform: translate(0, 12px) rotate(calc(var(--r, 0deg) - 1deg)); }
+  25%  { opacity: 1; }
   100% { opacity: 1; transform: rotate(var(--r, 0deg)); }
 }
 .stop.jitter.in {
-  animation: placed .9s var(--soft) forwards, hand .9s steps(1, end) forwards;
-  animation-delay: var(--d, 0s), var(--d, 0s);
+  animation: placed .6s var(--soft) forwards, hand .6s steps(1, end) forwards;
+  animation-delay: calc(var(--d, 0s) * .5), calc(var(--d, 0s) * .5);
 }
 @keyframes placed {
   0%   { opacity: 0; transform: translate(0, 28px) rotate(calc(var(--r, 0deg) - 3deg)) scale(.96); }
@@ -271,8 +271,8 @@ p { margin: 0 0 1em; text-wrap: pretty; }
   50%  { rotate: -.2deg;  translate: 0 0; }
   60%, 100% { rotate: 0deg; translate: 0 0; }
 }
-.stop.cutin.in { animation-name: settle, cutin; animation-duration: .6s, .5s; animation-timing-function: steps(6, end), steps(5, jump-end); animation-fill-mode: forwards, both; animation-delay: var(--d, 0s), calc(var(--d, 0s) + .15s); }
-.stop.cutin.jitter.in { animation-name: placed, hand, cutin; animation-duration: .9s, .9s, .5s; animation-timing-function: var(--soft), steps(1, end), steps(5, jump-end); animation-fill-mode: forwards, forwards, both; animation-delay: var(--d, 0s), var(--d, 0s), calc(var(--d, 0s) + .15s); }
+.stop.cutin.in { animation-name: settle, cutin; animation-duration: .32s, .36s; animation-timing-function: steps(4, end), steps(4, jump-end); animation-fill-mode: forwards, both; animation-delay: calc(var(--d, 0s) * .5), calc(var(--d, 0s) * .5 + .08s); }
+.stop.cutin.jitter.in { animation-name: placed, hand, cutin; animation-duration: .6s, .6s, .36s; animation-timing-function: var(--soft), steps(1, end), steps(4, jump-end); animation-fill-mode: forwards, forwards, both; animation-delay: calc(var(--d, 0s) * .5), calc(var(--d, 0s) * .5), calc(var(--d, 0s) * .5 + .08s); }
 @keyframes cutin {
   0%   { clip-path: polygon(-12% -25%, 112% -25%, 112% -21%, 88% -17%, 74% -22%, 61% -18%, 47% -23%, 33% -19%, 19% -22%, 8% -18%, -12% -21%); }
   100% { clip-path: polygon(-12% -25%, 112% -25%, 112% 121%, 88% 125%, 74% 120%, 61% 124%, 47% 119%, 33% 123%, 19% 120%, 8% 124%, -12% 121%); }
