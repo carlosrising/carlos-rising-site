@@ -40,16 +40,14 @@ The house with a guitar inside, as a **hand-printed stamp**: slightly rough edge
 ### Ready-made files (online, so email can use them)
 | File | Link |
 |---|---|
-| Round badge, cream logo on sign-red (best for signatures and avatars) | https://carlos-rising-site.carlosrising.workers.dev/brand/logo-cream-on-red.png |
-| Sign-red logo, transparent background | https://carlos-rising-site.carlosrising.workers.dev/brand/logo-red.png |
-| Ink logo, transparent background | https://carlos-rising-site.carlosrising.workers.dev/brand/logo-ink.png |
-| Racing stripes | https://carlos-rising-site.carlosrising.workers.dev/brand/stripes.png |
-| Large textured logos, transparent (1200px tall, for print/design) | https://carlos-rising-site.carlosrising.workers.dev/press/carlos-rising-logo-red.png (also `-cream.png`, `-ink.png`) |
-| Plain vector logos, no texture (SVG) | https://carlos-rising-site.carlosrising.workers.dev/press/carlos-rising-logo-red.svg (also `-cream.svg`, `-ink.svg`) |
+| Round badge, cream logo on sign-red (best for signatures and avatars) | https://carlosrising.com/brand/logo-cream-on-red.png |
+| Sign-red logo, transparent background | https://carlosrising.com/brand/logo-red.png |
+| Ink logo, transparent background | https://carlosrising.com/brand/logo-ink.png |
+| Racing stripes | https://carlosrising.com/brand/stripes.png |
+| Large textured logos, transparent (1200px tall, for print/design) | https://carlosrising.com/press/carlos-rising-logo-red.png (also `-cream.png`, `-ink.png`) |
+| Plain vector logos, no texture (SVG) | https://carlosrising.com/press/carlos-rising-logo-red.svg (also `-cream.svg`, `-ink.svg`) |
 
 The PNGs are 192×192 pixels (the stripes are 480×36): show them at a third of that size (64×64, or 160×12 for the stripes) so they stay sharp on phones.
-
-> When carlosrising.com moves to the new site, these links also work as `https://carlosrising.com/brand/...`. The current links keep working either way.
 
 ## Details to use
 - **Name:** Carlos Rising
@@ -63,7 +61,7 @@ The PNGs are 192×192 pixels (the stripes are 480×36): show them at a third of 
 - **Latest release:** *Amsterdam* (album, 2026)
 
 ## Email signature
-A ready-made signature to copy into Gmail: **https://carlos-rising-site.carlosrising.workers.dev/brand/email-signature.html** (open it, click *Copy signature*, paste into Gmail → Settings → Signature).
+A ready-made signature to copy into Gmail: **https://carlosrising.com/brand/email-signature.html** (open it, click *Copy signature*, paste into Gmail → Settings → Signature).
 
 Its layout, for recreating it elsewhere:
 - **Left:** the round badge logo, 64×64.
