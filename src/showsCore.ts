@@ -107,7 +107,7 @@ export function ticketsHtml(shows: Show[], { past = false, canRsvp = false } = {
 /** Homepage hero: the "Next show" card. Returns the card's link and its inside. */
 export function nextCardHtml(next: Show | undefined): { href: string; inner: string } {
   if (!next) return {
-    href: '/contact?subject=Host%20a%20house%20show',
+    href: '/house-shows',
     inner: '<span class="label">Next Show</span><span class="title hcard-t">To be<br/>announced</span><span class="hcard-m">Want one at<br />your place?</span><span class="stripes center"><span></span><span></span><span></span></span>',
   };
   const f = fmt(next.date);

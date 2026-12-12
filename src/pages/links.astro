@@ -42,6 +42,22 @@ const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
     </header>
 
     <main class="stack">
+      <!-- host a house show: the first thing you see -->
+      {links.showHostCard && (
+        <a class="host stop cutin" href="/house-shows" style="--d:.1s">
+          <span class="host-pic">
+            <img src="/images/house-shows/living-room-sm.jpg" alt="Carlos Rising and band playing a packed living room" width="800" height="533" />
+            <span class="host-tag label">Now booking</span>
+          </span>
+          <span class="host-body">
+            <span class="label host-k">House Show Tour</span>
+            <span class="title host-t">Host a house show</span>
+            <span class="host-s">Bring the music to your living room, backyard or porch. Here’s how it works.</span>
+            <span class="host-go">Find out more <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+      )}
+
       <!-- next show ticket -->
       <div data-live="links-ticket" data-on={links.showNextShow ? '1' : ''} data-sig={sigOf(next ? [next] : [])}><Fragment set:html={linksTicketHtml(next, !!mailbox)} /></div>
 
@@ -128,6 +144,21 @@ const tilts = ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg', '.6deg'];
   .prof-n { margin: 14px 0 18px; color: var(--ink-soft); max-width: 32ch; line-height: 1.5; }
 
   .stack { width: 100%; max-width: 520px; margin: 0 auto; padding: 22px 18px 48px; display: grid; gap: 18px; flex: 1; }
+
+  /* HOST CARD */
+  .host { display: grid; text-decoration: none; color: var(--cream); background: var(--red); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); transition: box-shadow .18s steps(3, end), translate .18s steps(3, end); }
+  .host:hover { box-shadow: 2px 2px 0 var(--ink); translate: 4px 4px; }
+  .host:active { box-shadow: 0 0 0 var(--ink); translate: 6px 6px; }
+  .host-pic { position: relative; display: block; border-bottom: 2px solid var(--ink); }
+  .host-pic img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .host-tag { position: absolute; left: 12px; top: 12px; background: var(--mustard); color: var(--ink); border: 2px solid var(--ink); padding: 6px 8px 5px; font-size: .56rem; rotate: -3deg; }
+  .host-body { display: grid; gap: 4px; padding: 16px 18px 18px; }
+  .host-k { color: var(--mustard); font-size: .58rem; }
+  .host-t { font-size: clamp(1.7rem, 8vw, 2.1rem); line-height: 1; margin: 2px 0 4px; }
+  .host-s { font-size: .9rem; line-height: 1.45; opacity: .92; }
+  .host-go { justify-self: start; margin-top: 10px; font: 700 .68rem/1 var(--font-body); letter-spacing: .18em; text-transform: uppercase; background: var(--cream); color: var(--ink); border: 2px solid var(--ink); padding: 10px 12px 9px; }
+  .host-go span { display: inline-block; transition: transform .2s steps(3, end); }
+  .host:hover .host-go span { transform: translateX(4px); }
 
   /* TICKET */
   :global(.tix) { display: grid; grid-template-columns: 1fr 76px; text-decoration: none; color: var(--ink); width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; filter: drop-shadow(0 8px 10px rgba(42,37,34,.2)); }

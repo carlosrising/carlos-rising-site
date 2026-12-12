@@ -35,13 +35,13 @@ export const links = {
   showLatestRelease: true, // first item in `releases`
   showLatestPost: true, // newest blog post
   showMerch: true,
+  showHostCard: true, // the big “Host a house show” card at the top → /house-shows
   buttons: [
     { label: 'Stream “Amsterdam”', sub: 'The debut album, out now', url: 'https://open.spotify.com/track/6dmaJr0ZJhHuhxT8SuavjK', style: 'red' },
     { label: 'The story behind “Amsterdam”', sub: 'On the blog', url: '/blog/amsterdam', style: 'mustard' },
     { label: 'Spotify', sub: 'Follow along', url: 'https://open.spotify.com/artist/0BeAuKNzkpVr6w0nLi5tro', style: 'denim' },
     { label: 'Apple Music', url: 'https://music.apple.com/us/artist/carlos-rising/1457933838', style: 'paper' },
     { label: 'YouTube', sub: 'Live sessions & videos', url: 'https://www.youtube.com/@carlosrisingmusic', style: 'paper' },
-    { label: 'Host a house show', sub: 'Bring the music to your living room', url: '/contact?subject=Host a house show', style: 'paper' },
     { label: 'CampSnap Camera', sub: 'The camera I shoot with', url: 'https://www.campsnapphoto.com/CARLOSRISING', style: 'paper' },
     { label: 'Press kit (EPK)', sub: 'Bio, photos, booking', url: '/epk', style: 'paper' },
   ],
@@ -50,6 +50,7 @@ export const links = {
 export const nav = [
   { label: 'Music', href: '/music' },
   { label: 'Shows', href: '/shows' },
+  { label: 'Host a Show', href: '/house-shows', hl: true },
   { label: 'Blog', href: '/blog' },
   { label: 'EPK', href: '/epk' },
   { label: 'Contact', href: '/contact' },

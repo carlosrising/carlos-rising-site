@@ -5,15 +5,16 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const half = Math.ceil(nav.length / 2);
 const left = nav.slice(0, half), right = nav.slice(half);
 const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
+const cls = (n: { hl?: boolean }) => (n.hl ? 'hl' : undefined);
 ---
 <header class="hdr">
   <div class="wrap hdr-in">
-    <nav class="side l" aria-label="Main">{left.map((n) => <a href={n.href} aria-current={cur(n.href)}>{n.label}</a>)}</nav>
+    <nav class="side l" aria-label="Main">{left.map((n) => <a href={n.href} class={cls(n)} aria-current={cur(n.href)}>{n.label}</a>)}</nav>
     <a href="/" class="brand" aria-label={`${site.name} home`}>
       <span class="boil brand-logo"><Logo size="34px" color="var(--red)" /></span>
       <span class="brand-name">Carlos Rising</span>
     </a>
-    <nav class="side r" aria-label="More">{right.map((n) => <a href={n.href} aria-current={cur(n.href)}>{n.label}</a>)}</nav>
+    <nav class="side r" aria-label="More">{right.map((n) => <a href={n.href} class={cls(n)} aria-current={cur(n.href)}>{n.label}</a>)}</nav>
     <button class="menu-btn tag" aria-expanded="false" aria-controls="curtain">Menu</button>
   </div>
   <div class="stripes wide thin"><span></span><span></span><span></span></div>
@@ -38,6 +39,10 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
   .side a::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 2px; height: 3px; background: var(--mustard); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--soft); }
   .side a:hover::after, .side a[aria-current='page']::after { transform: scaleX(1); }
   .side a[aria-current='page'] { color: var(--red); }
+  .side a.hl { background: var(--red); color: var(--cream); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 9px 10px 8px; white-space: nowrap; transition: box-shadow .15s steps(2, end), translate .15s steps(2, end); }
+  .side a.hl::after { display: none; }
+  .side a.hl:hover { box-shadow: 1px 1px 0 var(--ink); translate: 2px 2px; }
+  .side a.hl[aria-current='page'] { color: var(--cream); background: var(--ink); }
   .menu-btn { display: none; background: var(--paper); cursor: pointer; justify-self: end; grid-column: 3; grid-row: 1; }
 
   .curtain[hidden] { display: none; }

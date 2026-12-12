@@ -1,0 +1,298 @@
+---
+// carlosrising.com/house-shows: why I play house shows, how hosting works, and the host sign-up form.
+// The form goes through Mailbox (same as the Contact page) and lands in the booking inbox.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Chapter from '../components/Chapter.astro';
+import Torn from '../components/Torn.astro';
+import Logo from '../components/Logo.astro';
+import { site } from '../site.config';
+import { mailbox } from '../shows';
+
+const P = '/images/house-shows';
+const steps = [
+  { n: '01', t: 'Say hello', p: 'Fill out the form at the bottom of this page with your town, your space and a few dates that work. I’ll write back and we’ll talk it through.' },
+  { n: '02', t: 'Pick a night', p: 'We settle the date and the setup: solo acoustic, a trio or the full band, depending on your room. No stage needed, just a corner and some places to sit.' },
+  { n: '03', t: 'Invite your people', p: 'Friends, neighbors, coworkers, the people who would love a night like this. I can list it on my site so fans can RSVP too, and if it’s at your home the address stays private: only guests who RSVP get it.' },
+  { n: '04', t: 'Show night', p: 'I come early to set up, play the songs and tell the stories behind them, and then we hang out. When it’s over, I pack up and leave your place the way I found it.' },
+];
+const features = [
+  { img: 'drummer', t: 'Songs, up close', p: 'Songs from Amsterdam and beyond, a few feet from your couch.', r: 'tilt-l' },
+  { img: 'behind-drums', t: 'Solo, trio or full band', p: 'Sized to your room, from one guitar to the whole band.', r: 'tilt-r2' },
+  { img: 'kitchen-crowd', t: 'The stories behind them', p: 'Where each song came from, told in between.', r: 'tilt-l2' },
+  { img: 'porch-crowd', t: 'Your people', p: 'Your guest list, plus fans who RSVP if you want an open door.', r: 'tilt-r' },
+  { img: 'porch-night', t: 'The hang after', p: 'The best part. Nobody rushes home.', r: 'tilt-l2' },
+  { img: '../house-show-tee', t: 'The merch table', p: 'The House Show Tour tee, at every show.', r: 'tilt-r2' },
+];
+const faq = [
+  { q: 'How big does my place need to be?', a: 'Big enough for about twenty friends. Living rooms, backyards, porches, barns and bookshops all work. If you can fit people and an outlet, we can probably make it work.' },
+  { q: 'Will my address be public?', a: 'No. Shows at someone’s home are listed by town only, and the address goes only to guests who RSVP. A show can also be fully private and stay off the website.' },
+  { q: 'Do guests pay?', a: 'Some nights are free and some have tickets. Either way, the website handles the RSVPs or the ticket link. We’ll pick what fits your crowd.' },
+  { q: 'What do I need to provide?', a: 'A space, a power outlet and some places to sit (floor cushions count). I bring the instruments and the gear.' },
+  { q: 'I’m not in Wilmington. Can I still host?', a: 'Yes. Tell me where you are. I route tours around the people who invite me.' },
+];
+---
+<Base title="Host a House Show" description="Bring Carlos Rising to your living room, backyard or porch. Why I play house shows, how hosting works, and how to sign up." end="var(--red)">
+  <PageHero no="Living Room Tour" kicker="House Shows" title="Host a House Show" sub="Songs played a few feet from the couch, for a room full of your people. Here’s why I do it, how it works and how to host one." seed={19}>
+    <div class="btn-row center hero-btns">
+      <a class="btn" href="#host">I want to host</a>
+      <a class="btn paper" href="#how">How it works</a>
+    </div>
+  </PageHero>
+
+  <div class="wrap">
+    <figure class="lead frame-photo stop cutin" style="--d:.1s">
+      <img src={`${P}/living-room.jpg`} srcset={`${P}/living-room-sm.jpg 800w, ${P}/living-room.jpg 1600w`} sizes="(max-width: 1200px) 100vw, 1200px" width="1600" height="1067" alt="Carlos Rising and band playing in a living room, guests filling the couches and the porch outside" fetchpriority="high" />
+      <figcaption class="label">A Tuesday night in somebody’s living room</figcaption>
+    </figure>
+  </div>
+
+  <!-- ═════ WHY ═════ -->
+  <Torn from="var(--cream)" to="var(--ink)" seed={23} />
+  <section class="section bg-ink">
+    <div class="wrap">
+      <Chapter kicker="The Reason" title="Why I Do It" seed={29} />
+      <div class="why">
+        <figure class="polaroid stop cutin tilt-l2" style="--d:.05s">
+          <span class="tape"></span>
+          <img src={`${P}/carlos-singing-sm.jpg`} width="800" height="533" alt="Carlos standing and singing with an acoustic guitar in a candlelit living room" loading="lazy" />
+          <figcaption><span class="title">Up close</span><span class="label">No stage, no barrier</span></figcaption>
+        </figure>
+        <div class="note card-paper stop tilt-r" style="--d:.12s">
+          <span class="tape denim"></span>
+          <p class="note-big title">I think listening to music has gotten a little lonely.</p>
+          <p>We get handed songs that feel built for an algorithm more than a room, and we’re asked to hear them alone, one pair of headphones at a time, while we keep scrolling for the next thing.</p>
+          <p>I keep thinking about Los Angeles in the ’70s, when songwriters gathered in each other’s living rooms in places like Laurel Canyon and played new songs for whoever was there. Nobody was performing for a camera. The songs traveled from one room to the next because somebody loved them enough to share.</p>
+          <p>That’s what a house show is to me. The music is the reason everyone came, and the room is small enough that we actually talk to each other when the last song ends.</p>
+          <span class="sig title">— Carlos</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <Torn from="var(--ink)" to="var(--cream)" seed={31} flip />
+
+  <!-- ═════ HOW ═════ -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <Chapter kicker="The Plan" title="How It Works" sub="Four steps from “that sounds fun” to a room full of music." seed={37} />
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li class={`step card-paper stop ${i % 2 ? 'tilt-r' : 'tilt-l'}`} style={`--d:${i * .08}s`}>
+            <span class="step-n title">{s.n}</span>
+            <h3 class="step-t">{s.t}</h3>
+            <p>{s.p}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═════ WHAT ═════ -->
+  <Torn from="var(--cream)" to="var(--mustard)" seed={41} />
+  <section class="section bg-mustard">
+    <div class="wrap">
+      <Chapter kicker="On the Bill" title="What You Get" seed={43} />
+      <div class="feats">
+        {features.map((f, i) => (
+          <figure class={`polaroid feat stop cutin ${f.r}`} style={`--d:${(i % 3) * .08}s`}>
+            <span class={i % 2 ? 'tape denim' : 'tape'}></span>
+            <img src={`${P}/${f.img}${f.img.startsWith('..') ? '' : '-sm'}.jpg`} width="800" height="533" alt="" loading="lazy" />
+            <figcaption><span class="title">{f.t}</span><span class="feat-p">{f.p}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ CONTACT SHEET ═════ -->
+  <section class="sheet bg-ink" aria-label="Photos from a house show">
+    <div class="sheet-row">
+      {['porch-wide', 'carlos-singing', 'kitchen-crowd', 'drummer', 'porch-night', 'behind-drums', 'porch-crowd', 'living-room'].map((n, i) => (
+        <figure class="cs-frame">
+          <img src={`${P}/${n}-sm.jpg`} width="800" height="533" alt="" loading="lazy" />
+          <figcaption>{String(i + 1).padStart(2, '0')}A ▸</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <!-- ═════ FAQ ═════ -->
+  <section class="section">
+    <div class="wrap narrow">
+      <Chapter kicker="Fine Print" title="Good Questions" seed={47} />
+      <div class="faq">
+        {faq.map((f) => (
+          <details class="qa">
+            <summary><span class="title">{f.q}</span><span class="qa-x" aria-hidden="true">+</span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ HOST FORM ═════ -->
+  <Torn from="var(--cream)" to="var(--red)" seed={53} />
+  <section class="section bg-red" id="host">
+    <div class="wrap host">
+      <div class="host-copy">
+        <span class="boil"><Logo size="64px" color="var(--cream)" /></span>
+        <h2 class="host-t">Your Place?</h2>
+        <div class="rule"><i></i></div>
+        <p class="lede">Tell me a little about your space and when you’re free. I read every one of these myself and I’ll write back.</p>
+        <p class="host-alt">Rather email? <a class="link" href={`mailto:${site.bookingEmail}?subject=${encodeURIComponent('Host a house show')}`}>{site.bookingEmail}</a></p>
+      </div>
+      <form class="letter card-paper stop tilt-r" id="hostForm" data-endpoint={mailbox?.message} data-mailto={site.bookingEmail} novalidate>
+        <span class="tape denim"></span>
+        <div class="letter-top"><span class="title">Dear Carlos, I’d like to host.</span></div>
+        <p class="sr-only" aria-hidden="true"><label>Leave blank <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+        <div class="row">
+          <div class="field"><label for="h-name">Your name</label><input id="h-name" name="name" required autocomplete="name" /></div>
+          <div class="field"><label for="h-email">Your email</label><input id="h-email" name="email" type="email" required autocomplete="email" /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="h-city">Town / city</label><input id="h-city" name="city" required autocomplete="address-level2" placeholder="Wilmington, NC" /></div>
+          <div class="field"><label for="h-phone">Phone <small>(optional)</small></label><input id="h-phone" name="phone" type="tel" autocomplete="tel" /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="h-space">The space</label>
+            <select id="h-space" name="space"><option>Living room</option><option>Backyard</option><option>Porch</option><option>Barn</option><option>Shop or business</option><option>Something else</option></select>
+          </div>
+          <div class="field"><label for="h-guests">Guests, roughly</label>
+            <select id="h-guests" name="guests"><option>Under 20</option><option selected>20 to 40</option><option>40 to 75</option><option>75+</option></select>
+          </div>
+        </div>
+        <div class="field"><label for="h-dates">Dates that might work</label><input id="h-dates" name="dates" placeholder="A Friday in March, any weekend in spring…" /></div>
+        <div class="field"><label for="h-msg">Anything else?</label><textarea id="h-msg" name="message" placeholder="Tell me about your space, your people, how you heard about the shows…"></textarea></div>
+        <button class="btn" type="submit">Send it ✉</button>
+        <p class="form-err" role="alert" hidden></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-btns { margin-top: 30px; }
+  .lead { margin: 0 auto; max-width: 1200px; background: var(--paper); padding: clamp(10px, 1.6vw, 18px); border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+  .lead img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  .lead figcaption { padding: 12px 4px 2px; color: var(--ink-soft); font-size: .62rem; text-align: center; }
+  .lead { margin-bottom: clamp(56px, 8vw, 96px); }
+
+  /* polaroids (shared look with the homepage) */
+  .polaroid { position: relative; margin: 0; background: var(--paper); padding: 14px 14px 20px; box-shadow: 0 18px 30px -14px rgba(0,0,0,.5); color: var(--ink); }
+  .polaroid img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .polaroid figcaption { display: grid; justify-items: center; gap: 6px; padding-top: 14px; text-align: center; }
+  .polaroid .title { font-size: 1.5rem; margin: 0; line-height: 1.1; }
+  .polaroid .label { color: var(--ink-soft); font-size: .6rem; }
+
+  /* WHY */
+  .why { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .note { position: relative; padding: clamp(28px, 4.5vw, 52px); border: 2px solid var(--ink); }
+  .note p { margin: 0 0 1em; line-height: 1.65; }
+  .note-big { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.1; margin-bottom: .6em !important; color: var(--red); }
+  .sig { display: block; font-size: 1.6rem; font-style: italic; margin-top: .4em; }
+
+  /* HOW */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 2.6vw, 32px); counter-reset: none; }
+  .step { position: relative; padding: 26px 22px 24px; border: 2px solid var(--ink); }
+  .step::before { content: ''; position: absolute; inset: 0 0 auto; height: 8px; background: repeating-linear-gradient(-45deg, var(--red) 0 12px, var(--paper) 12px 18px, var(--denim) 18px 30px, var(--paper) 30px 36px); }
+  .step-n { display: block; font-size: 3.2rem; line-height: 1; color: var(--mustard); -webkit-text-stroke: 1.5px var(--ink); margin: 6px 0 10px; }
+  .step-t { font-size: 1.45rem; margin: 0 0 .4em; }
+  .step p { margin: 0; line-height: 1.6; font-size: .95rem; }
+
+  /* WHAT */
+  .feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 52px) clamp(22px, 3vw, 40px); }
+  .feat-p { font-size: .88rem; color: var(--ink-soft); max-width: 28ch; line-height: 1.45; }
+
+  /* CONTACT SHEET */
+  .sheet { padding: 22px 0; overflow: hidden; border-block: 10px solid #141110; background: #141110; }
+  .sheet-row { display: flex; gap: 10px; width: max-content; animation: sheet-run 70s linear infinite; }
+  .sheet:hover .sheet-row { animation-play-state: paused; }
+  .cs-frame { margin: 0; width: clamp(220px, 26vw, 340px); flex: none; }
+  .cs-frame img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; border: 1px solid rgba(243,234,223,.25); }
+  .cs-frame figcaption { font: 700 .6rem/1 var(--font-body); letter-spacing: .2em; color: var(--mustard); padding-top: 8px; }
+  @keyframes sheet-run { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .sheet-row { animation: none; } .sheet { overflow-x: auto; } }
+
+  /* FAQ */
+  .faq { display: grid; gap: 14px; }
+  .qa { border: 2px solid var(--ink); background: var(--paper); box-shadow: 4px 4px 0 var(--ink); }
+  .qa summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; cursor: pointer; list-style: none; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa summary .title { font-size: 1.2rem; margin: 0; }
+  .qa-x { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-weight: 700; transition: transform .2s steps(3, end); }
+  .qa[open] .qa-x { transform: rotate(45deg); background: var(--mustard); }
+  .qa p { margin: 0; padding: 0 20px 20px; line-height: 1.6; }
+
+  /* HOST FORM */
+  .host { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .host-copy { display: grid; justify-items: start; gap: 10px; }
+  .host-t { font-size: clamp(3rem, 7vw, 5.4rem); line-height: .9; margin: 12px 0 0; }
+  .host-copy .lede { margin: 8px 0 0; }
+  .host-alt { margin: 6px 0 0; opacity: .9; word-break: break-word; }
+  .letter { position: relative; padding: clamp(26px, 4.5vw, 48px); border: 2px solid var(--ink); }
+  .letter::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 10px; background: repeating-linear-gradient(-45deg, var(--red) 0 14px, var(--paper) 14px 22px, var(--denim) 22px 36px, var(--paper) 36px 44px); }
+  .letter-top { margin-bottom: 22px; }
+  .letter-top .title { font-size: clamp(1.6rem, 3vw, 2.1rem); font-style: italic; margin: 0; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .field small { letter-spacing: .1em; text-transform: none; font-weight: 500; opacity: .7; }
+  .field textarea { min-height: 120px; }
+  .form-err { color: var(--red); font-weight: 600; margin: 14px 0 0; }
+  #hostForm button[disabled] { opacity: .6; cursor: wait; }
+
+  @media (max-width: 1000px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 860px) {
+    .why, .host { grid-template-columns: 1fr; }
+    .why .polaroid { max-width: 440px; justify-self: center; }
+    .feats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .steps, .feats, .row { grid-template-columns: 1fr; }
+    #hostForm, .note { --r: -.4deg; }
+    .feats .polaroid { max-width: 380px; justify-self: center; width: 100%; }
+  }
+</style>
+
+<script>
+  // Duplicate the contact-sheet frames so the strip loops seamlessly.
+  const row = document.querySelector('.sheet-row');
+  if (row) row.innerHTML += row.innerHTML.replace(/<figure /g, '<figure aria-hidden="true" ');
+
+  // Host form → Mailbox → booking inbox (Reply goes to the host). Falls back to the visitor's email app.
+  const form = document.getElementById('hostForm') as HTMLFormElement;
+  const err = form.querySelector('.form-err') as HTMLElement;
+  const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+  const val = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement | null)?.value || '').trim();
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); err.hidden = true;
+    const fail = (m: string) => { err.textContent = m; err.hidden = false; };
+    if (!val('name')) return fail('Please add your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) return fail('Please check your email address.');
+    if (!val('city')) return fail('Please add your town or city.');
+    const message = [
+      `Town / city: ${val('city')}`,
+      val('phone') ? `Phone: ${val('phone')}` : null,
+      `Space: ${val('space')}`,
+      `Guests: ${val('guests')}`,
+      `Dates: ${val('dates') || 'Flexible'}`,
+      '',
+      val('message') || '(No extra notes)',
+    ].filter((l) => l !== null).join('\n');
+    const data = { name: val('name'), email: val('email'), reason: 'Host a house show', subject: `House show in ${val('city')}`, message, company: val('company') };
+    const endpoint = form.dataset.endpoint;
+    if (!endpoint) {
+      location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(`${message}\n\n${data.name}`)}`;
+      return;
+    }
+    btn.disabled = true; btn.textContent = 'Sealing the envelope…';
+    try {
+      const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+      location.href = '/thanks';
+    } catch (x: any) {
+      fail(`${x.message || 'Couldn’t send.'} You can also email ${form.dataset.mailto}.`);
+      btn.disabled = false; btn.textContent = 'Send it ✉';
+    }
+  });
+</script>
